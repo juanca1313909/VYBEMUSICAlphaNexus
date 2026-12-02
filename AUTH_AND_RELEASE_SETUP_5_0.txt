@@ -1,0 +1,38 @@
+VYBE MUSIC 5.2 — NEXUS IDENTITY + RELEASE MANAGER
+
+INSTALACIÓN
+1. Haz copia de seguridad del proyecto actual y de la base de datos.
+2. Abre el proyecto Supabase que corresponde exactamente a supabase-config.js.
+3. Ejecuta database/VYBE_NEXUS_5_0_UPGRADE.sql en SQL Editor después de la migración 4.1.
+4. Comprueba que tu usuario administrador conserva el rol owner en public.vybe_admins.
+5. En Authentication > Sign In / Providers, activa Email y la opción Confirm email.
+6. En Authentication > URL Configuration, establece Site URL con tu dominio Netlify real y agrega como Redirect URL el dominio y la ruta de tu app.
+7. Para Google, crea/configura OAuth en Google Cloud y activa Google Provider en Supabase con Client ID y Client Secret. No pongas el Client Secret en JavaScript.
+8. Para correos fiables, configura SMTP propio en Supabase. Personaliza las plantillas Confirm signup y Reset Password con {{ .ConfirmationURL }}.
+9. Sube el contenido de VYBE_MUSIC_NEXUS_ALPHA a Netlify y limpia la caché/actualiza la PWA.
+
+VYBE ID
+- Las sesiones usan persistSession, autoRefreshToken y detectSessionInUrl.
+- Las cuentas existentes con email_confirmed_at o confirmed_at siguen entrando; no se les pide verificar de nuevo.
+- Las cuentas nuevas deben confirmar una vez. Supabase controla la confirmación, no el almacenamiento local.
+- Google requiere el proveedor activado en el Dashboard.
+- Recuperación: el enlace debe regresar a la URL autorizada de la app.
+- El frontend limita reenvíos a 60 s; los límites reales de correo siguen controlados por Supabase/SMTP.
+
+LANZAMIENTOS
+- Se puede programar un sencillo con una canción o un álbum con varias canciones ya cargadas en VYBE Studio.
+- Fecha/hora se interpreta en la zona horaria del dispositivo y se guarda como timestamptz UTC.
+- La canción se vuelve visible cuando scheduled_at <= now(); no hace falta que la app esté abierta ni depender de un temporizador del teléfono.
+- El cronómetro de Studio es visual; la publicación real se aplica mediante RLS en PostgreSQL en el momento exacto.
+- Publicar ahora y cancelar requieren la migración 5.0 y rol owner/admin/catalog_editor.
+
+STORAGE PRIVADO Y COMPATIBILIDAD
+- La migración vuelve privados audio, covers y canvas. El cliente crea URLs firmadas de 6 horas tras confirmar la sesión.
+- No pegues URLs firmadas de corta duración en los registros manuales ni las compartas como URLs permanentes. La DB conserva rutas canonicales /object/public/... usadas solo como referencia de bucket/path.
+- Las URLs directas antiguas dejan de ser públicas tras la migración; la app las convierte a URLs firmadas con el cliente autenticado.
+- Si tienes archivos cargados en Storage que no tienen su URL canonical guardada en songs, consérvalos y enlázalos desde Studio.
+
+IMPORTANTE
+- Nunca coloques service_role, secret key, Google Client Secret o credenciales SMTP en supabase-config.js, app.js o Netlify static files.
+- La SQL no activa SMTP ni Google; eso debe configurarse en los paneles correspondientes.
+- Prueba registro con una cuenta secundaria antes de activar la nueva versión. Conserva tu cuenta owner actual.

@@ -1,0 +1,25 @@
+{
+  "name": "VYBE MUSIC NEXUS ULTRA 6.0",
+  "short_name": "VYBE MUSIC",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#08060f",
+  "theme_color": "#08060f",
+  "description": "VYBE MUSIC · Compact Experience, Social en el menú, Arcade y Premium.",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icons/vybe-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/vybe-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

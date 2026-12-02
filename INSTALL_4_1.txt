@@ -1,0 +1,44 @@
+VYBE MUSIC NEXUS ALPHA ULTRA 4.1 — NEXUS CONTROL
+================================================
+
+ACTUALIZACIÓN CONSERVANDO VYBE 4.0
+---------------------------------
+1. Guarda una copia completa de tu carpeta actual y respalda la base de datos y los buckets audio, covers y canvas en Supabase.
+2. Comprueba que estás en el mismo proyecto Supabase conectado en supabase-config.js.
+3. Ejecuta database/VYBE_NEXUS_4_1_UPGRADE.sql UNA SOLA VEZ en Supabase > SQL Editor. La migración es aditiva/idempotente y requiere que las tablas de las migraciones 3.7 y Studio 2.0 ya existan.
+4. Comprueba el propietario con:
+   SELECT user_id, role FROM public.vybe_admins
+   WHERE user_id = '765ea206-e47b-4207-aec2-201c2878ca36';
+   El resultado esperado para la cuenta principal es role = owner.
+5. Publica en Netlify el contenido de la carpeta VYBE_MUSIC_NEXUS_ALPHA completa, incluyendo database, icons y assets.
+6. Actualiza la PWA desde Configuración > Actualizar aplicación o elimina los datos de caché de la PWA si el navegador sigue mostrando la versión anterior.
+7. Entra con la cuenta propietaria y abre VYBE Studio > Actualizar.
+
+QUÉ INCLUYE
+-----------
+- VYBE Studio NEXUS Control: dashboard, métricas agregadas, Top por minutos de escucha, auditoría y comprobación básica de conexión.
+- Roles owner, admin, catalog_editor, moderator y analyst con políticas RLS y RPC de propietario para asignar/quitar roles.
+- Catálogo paginado, edición de metadatos y medios, carga individual, lotes y CSV con TUS para archivos grandes, programación de lanzamientos, publicar/despublicar, selección y acciones masivas, papelera/restauración y borrado definitivo restringido.
+- Administración de playlists destacadas/públicas.
+- Moderación de reportes, publicaciones y comentarios del Feed mediante ocultar/restaurar.
+- Exportación completa de metadatos del catálogo a CSV e inventario JSON de metadatos y URLs. Estos archivos NO contienen el audio, portadas ni Canvas binarios.
+- Persistencia local de cola/posición y temporizador de sueño; el PWA no cachea audio/vídeo para evitar llenar el almacenamiento del teléfono.
+
+RESPALDOS
+---------
+La exportación CSV/JSON es un inventario de metadatos, no un respaldo integral. Para tener una copia recuperable, usa las herramientas administrativas de Supabase para respaldar PostgreSQL y descarga/copia por separado los objetos de los buckets audio, covers y canvas. Verifica que puedas restaurar antes de depender del respaldo.
+
+MÉTRICAS
+--------
+Los minutos representan la suma de listened_seconds que la aplicación registró. listen_blocks son segmentos de registro. No equivalen necesariamente a reproducciones únicas, por lo que la interfaz no los etiqueta como plays.
+
+LIMITACIONES CONSCIENTES
+------------------------
+- La prueba System Monitor confirma consultas autenticadas a PostgreSQL y al RPC de métricas; no es un monitor de disponibilidad externo ni una prueba completa de Storage.
+- Las acciones de suspender/bloquear cuentas de Supabase Auth requieren una Edge Function segura o el panel de Supabase; no se exponen claves service_role en el cliente.
+- La restauración de contenido multimedia exige tener una copia de los objetos Storage.
+- El rendimiento y los límites finales dependen del plan/configuración de Supabase, del navegador, del dispositivo y de la conexión.
+
+SEGURIDAD
+--------
+Nunca pegues una clave service_role/secret en supabase-config.js, app.js ni en archivos públicos. No publiques canciones, portadas o vídeos de terceros sin los derechos o permisos correspondientes.

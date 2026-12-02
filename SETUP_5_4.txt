@@ -1,0 +1,30 @@
+VYBE MUSIC 5.4 — NEXUS CONTROL + MENÚ LATERAL
+============================================
+
+CONTENIDO
+- Menú lateral inspirado en la referencia compartida.
+- Accesos a perfil, estadísticas, recientes, avisos, privacidad, actividad y mensajes.
+- Entrada a VYBE Studio oculta hasta que la sesión autenticada tenga una fila autorizada en public.vybe_admins con un rol reconocido por la aplicación.
+- showView('studio') también bloquea la entrada cuando no se ha confirmado la autorización.
+- Command Center con accesos directos a módulos ya incluidos en VYBE 5.3.
+
+INSTALACIÓN
+1. Haz una copia de la carpeta publicada actualmente en Netlify.
+2. Descomprime este ZIP.
+3. Publica TODO el contenido de la carpeta VYBE_MUSIC_NEXUS_ALPHA en Netlify, conservando la estructura de archivos y carpetas.
+4. Abre la web y fuerza una actualización. En Android/Chrome puedes borrar los datos de sitio o usar Configuración > Actualizar aplicación si conservas la instalación PWA.
+5. Comprueba primero el menú con una cuenta CLIENTE y después con la cuenta autorizada.
+
+SUPABASE
+- Esta entrega no requiere una nueva migración SQL. Usa las tablas y permisos ya instalados.
+- La visibilidad de Studio consulta public.vybe_admins con la sesión autenticada; se falla de forma cerrada si no se puede confirmar el rol.
+- Mantén RLS y las políticas existentes. Ocultar la opción en el navegador NO sustituye las políticas RLS ni la validación de las funciones RPC.
+- Para autorizar personal, utiliza el flujo de equipo del CREADOR en VYBE Studio y verifica que la fila/rol quede guardada en Supabase.
+
+LÍMITES / PRUEBAS
+- La nueva interfaz usa datos que ya consulta la versión 5.3. Los accesos del Command Center llevan a módulos existentes, no crean por sí solos servicios backend nuevos.
+- “Tus avisos” carga anuncios activos desde public.vybe_announcements.
+- “Actividad” y “Mensajes” llevan a las secciones existentes de Social.
+- El bloque “Privacidad y seguridad” abre la configuración existente; no se presenta como sistema completo de controles parentales.
+- No se ha probado con tus credenciales, tu proyecto Supabase real ni tu publicación Netlify.
+- No compartas claves service_role ni contraseñas.

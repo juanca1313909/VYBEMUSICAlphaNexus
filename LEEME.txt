@@ -1,0 +1,176 @@
+VYBE MUSIC NEXUS ALPHA ULTRA 4.0
+================================
+
+BASE CONSERVADA
+---------------
+Esta versión parte de VYBE MUSIC 3.7 PREMIUM. Mantiene las pantallas y funciones existentes, Supabase Auth, catálogo, listas, favoritos, perfiles, Feed, reproductor, Canvas, letras, estadísticas y diseño negro/morado.
+
+NOVEDADES DE VYBE STUDIO 2.0
+----------------------------
+• Centro de operaciones con métricas de catálogo, playlists, sesiones y reportes.
+• Carga individual de audio, portada, Canvas y letra LRC.
+• Importación por lotes: selecciona varios audios, escribe artista/álbum/género y opcionalmente una portada común. El título se obtiene del nombre de cada archivo.
+• Subida estándar para archivos pequeños y TUS reanudable para archivos mayores de 6 MB, con progreso y reintentos.
+• Catálogo administrativo con búsqueda y filtros por publicadas, archivadas y destacadas.
+• Editor de título, artista, álbum, género y letra LRC.
+• Publicar/despublicar mediante archivo lógico (no borra el audio ni la fila).
+• Destacar o retirar canciones del Top.
+• Eliminar canciones de forma permanente con confirmación y limpieza de archivos de Storage cuando pertenecen al proyecto configurado.
+• Administrar visibilidad y destaque de playlists.
+• Revisar reportes y actualizar su estado.
+• Políticas RLS para que solo UUIDs incluidos en vybe_admins puedan realizar acciones administrativas.
+• Límites de carga: audio 48 MB, portada 8 MB y Canvas 20 MB.
+
+ACTUALIZACIÓN
+-------------
+1. Haz una copia de seguridad de la carpeta VYBE que estás usando.
+2. Ejecuta en el MISMO proyecto Supabase donde VYBE Studio ya reconoce tu cuenta el archivo:
+   database/VYBE_STUDIO_2_0_UPGRADE.sql
+3. La migración es aditiva. No borra canciones, playlists, perfiles ni registros administrativos. No vuelvas a ejecutar el INSERT de tu UUID en vybe_admins: el acceso actual se conserva.
+4. Sustituye los archivos de tu carpeta por los de este ZIP, conservando la estructura de carpetas.
+5. Publica la carpeta en Netlify y abre VYBE. En Android, recarga la PWA o usa Configuración > Actualizar aplicación.
+6. En Más secciones > VYBE Studio, pulsa Actualizar para cargar los nuevos paneles.
+
+SUPABASE Y ALMACENAMIENTO
+-------------------------
+• La configuración Supabase de la base 3.7 se conserva. No cambies URL ni clave si esa conexión es la que reconoce tu cuenta.
+• La clave publishable/anon puede estar en el cliente; nunca incluyas service_role, secret keys ni contraseñas en app.js o supabase-config.js.
+• Los audios, portadas y Canvas se guardan en los buckets existentes audio, covers y canvas.
+• TUS reanudable requiere conexión y una sesión autenticada. Si el CDN tus-js-client no carga, los archivos pequeños siguen usando carga estándar; los grandes mostrarán un error en lugar de simular que se completaron.
+• Los límites efectivos dependen del límite global del proyecto y de los límites de cada bucket en Supabase Storage.
+• La importación por lotes usa los metadatos comunes indicados en el formulario; cada canción queda registrada como una fila independiente.
+
+SEGURIDAD Y ALCANCE
+-------------------
+• El panel visual no sustituye RLS: las políticas de Supabase son quienes autorizan las operaciones.
+• Las canciones se despublican mediante is_active=false, no se eliminan físicamente.
+• El estado de reportes solo puede cambiarlo una cuenta administradora.
+• La administración de cuentas y altas/bajas de administradores permanece protegida en Supabase; no se ofrece un botón para autoasignar permisos.
+• Wrapped y recomendaciones siguen usando las fuentes actuales de la aplicación; esta entrega no afirma disponer de ranking global ni IA externa.
+• Publica solamente música y material gráfico que tengas derecho a distribuir.
+
+VALIDACIÓN
+----------
+Se revisó el ZIP, las referencias del código y la sintaxis JavaScript. También se comprobó el archivo ZIP. La conexión real, RLS de tu proyecto, almacenamiento y reproducción deben verificarse desde tu Supabase y tu teléfono; no se pueden certificar desde este entorno.
+
+
+VYBE 4.1 — NEXUS CONTROL
+========================
+
+INSTALACION
+1. Haz una copia de seguridad de tu carpeta y base de datos.
+2. En el mismo proyecto Supabase de VYBE, ejecuta UNA VEZ database/VYBE_NEXUS_4_1_UPGRADE.sql.
+3. Verifica que tu cuenta con UUID 765ea206-e47b-4207-aec2-201c2878ca36 aparece en public.vybe_admins con role=owner. La migracion solo promueve esa fila si ya existe.
+4. Reemplaza los archivos de la PWA por esta carpeta y publica en Netlify.
+5. Cierra y vuelve a abrir VYBE; usa Configuracion > Actualizar aplicacion.
+
+NUEVO EN 4.1
+- Permisos por rol: owner, admin, catalog_editor, moderator, analyst.
+- El propietario puede asignar y retirar roles desde Studio mediante RPC protegidas.
+- Dashboard con minutos acumulados, oyentes, reportes y catalogo.
+- Las metricas se agregan en el servidor; los registros personales de escucha no se exponen directamente al panel.
+- Catalogo con paginacion, programacion, papelera, restauracion y borrado definitivo.
+- Importador CSV: filename,title,artist,album,genre,is_featured,lyrics_lrc. El nombre filename debe coincidir exactamente con el audio seleccionado.
+- Exportacion de las filas cargadas en el panel.
+- Auditoria de operaciones administrativas.
+- Diagnostico de la conexion autenticada con PostgreSQL/Supabase.
+- La cola y el temporizador pueden recuperarse localmente despues de recargar.
+- El Service Worker ya no guarda audio/video en la cache de la PWA.
+
+SEGURIDAD Y LIMITES
+- Nunca pegues una service_role/secret key en supabase-config.js.
+- Las claves publicables son visibles por diseño; RLS controla los permisos.
+- La gestion de bloqueos/suspensiones de Auth y los respaldos externos requieren Edge Functions/operaciones de servidor y consola Supabase; no se simulan desde el navegador.
+- La comprobacion de salud incluida verifica la consulta autenticada y RPC de metricas; no mide el uptime externo ni valida todas las politicas de Storage.
+- El CSV admite metadatos de texto; portadas y Canvas se suben con el editor de cancion una vez importada.
+- Las metricas presentan tiempo escuchado agregado y bloques de registro; no se deben confundir con reproducciones unicas.
+
+
+VYBE NEXUS CONTROL 4.1 — EXPORTACIONES Y RESPALDOS
+--------------------------------------------------
+- Exportar catálogo CSV descarga todas las filas visibles para el rol actual mediante paginación, no solo la página cargada.
+- Inventario JSON exporta metadatos de canciones y, para owner/admin, playlists. Incluye URLs de Storage; NO descarga los binarios.
+- Para respaldo completo, realiza una copia de PostgreSQL y una copia independiente de los buckets audio, covers y canvas desde Supabase o con herramientas administrativas seguras.
+- La métrica de escucha agrega segundos registrados; los bloques de sesión no equivalen necesariamente a reproducciones únicas.
+- La comprobación de salud verifica consultas autenticadas a PostgreSQL y el RPC de métricas; no mide el SLA del proveedor ni valida todos los objetos de Storage.
+
+
+VYBE 5.0 — NEXUS IDENTITY + RELEASE MANAGER
+--------------------------------------------
+- Pantalla global de acceso: Google, registro email, login, verificación de correo, recuperación y cambio de contraseña.
+- Sin sesión válida, la interfaz de la app queda bloqueada. La migración 5.0 cierra también SELECT anónimo de canciones/playlists y vuelve privados los buckets multimedia.
+- Sesiones Supabase: persistSession, autoRefreshToken y detectSessionInUrl.
+- URLs de Storage se firman tras la sesión, sin exponer archivos mediante buckets públicos.
+- Studio incorpora programación de sencillos y álbumes, selección múltiple de pistas, fecha/hora local, cronómetro visual, publicar ahora y cancelar.
+- La publicación exacta la aplica PostgreSQL: la política de canciones permite leerlas únicamente cuando scheduled_at <= now(). El cronómetro del navegador no controla la publicación.
+- Ejecutar database/VYBE_NEXUS_5_0_UPGRADE.sql y seguir AUTH_AND_RELEASE_SETUP_5_0.txt. Google OAuth y SMTP requieren configuración manual en Supabase.
+
+
+VYBE 5.2 — NEXUS PREMIERE
+- Selector de pistas del Release Manager reemplazado por una lista de casillas con búsqueda, más sencilla en móviles.
+- Accesos rápidos para programar estrenos en 24 horas, 7 días o 30 días.
+- Calendario administrativo permite cambiar fecha/hora mientras el estreno siga programado.
+- Se corrigió la visualización del cronómetro de estrenos cancelados/publicados para que no vuelva a marcarse como activo.
+- Migración adicional de hardening para revocar permisos de anon sobre tablas públicas y objetos de Storage.
+- Revisión de versión de caché PWA y documentación de configuración.
+
+
+VYBE NEXUS PREMIERE 5.2.1
+-------------------------
+- Incluye VYBE ID global y sesión persistente con Supabase Auth.
+- Incluye calendario de sencillos y álbumes con fecha/hora local convertida a timestamp UTC, cuenta regresiva en vivo, presets 24 h/7 días/30 días y reprogramación.
+- Se añadió portada exclusiva opcional por lanzamiento, con vista previa local, validación JPG/PNG/WebP hasta 8 MB y almacenamiento privado en `covers`.
+- La nueva función `vybe_schedule_release_v2` reutiliza la validación transaccional de `vybe_schedule_release` y asigna la portada personalizada al evento.
+- La interfaz de lanzamiento usa selección con búsqueda y casillas para facilitar el uso táctil en Android.
+- El almacenamiento privado se muestra mediante URLs firmadas temporales; no compartas esos enlaces como permanentes.
+- Ejecuta la migración 5.2.1 después de las migraciones 5.0 y 5.1. Si ya habías ejecutado un SQL 5.2 anterior, vuelve a ejecutar el SQL 5.2.1 actualizado; es idempotente para esta función y la configuración de permisos.
+- Probar el estreno en una fecha futura de prueba antes de programar un lanzamiento real.
+- La confirmación de email, SMTP y Google OAuth requieren configuración en el Dashboard de Supabase; no se pueden completar desde archivos estáticos.
+
+
+VYBE 5.3.0 — FASE 8: PERFILES, INSIGNIAS Y CONTROL
+==================================================
+
+ARCHIVOS NUEVOS
+- badges/insignia-creador.svg: check celeste con alas, SVG original.
+- badges/insignia-moderador.svg: check celeste circular, SVG original sin alas.
+- database/VYBE_PHASE_8_PROFILE_RANKS_ADMIN.sql: migración aditiva para perfil, privacidad, follows, guardados de playlists, rangos protegidos, estado interno de cuenta, notas/apelaciones, filtro de palabras, anuncios, feature flags y métricas básicas.
+
+ORDEN DE INSTALACIÓN
+Si partes de VYBE 4.1 y no has ejecutado ninguna migración posterior:
+1) VYBE_NEXUS_5_0_UPGRADE.sql
+2) VYBE_NEXUS_5_1_UPGRADE.sql
+3) database/VYBE_NEXUS_5_2_1_PREMIERE_UPGRADE.sql
+4) VYBE_PHASE_8_PROFILE_RANKS_ADMIN.sql
+Ejecuta una por una, en ese orden, en el mismo proyecto Supabase al que apunta supabase-config.js. No repitas una migración ya ejecutada. Haz respaldo antes.
+
+Si ya corriste 5.0/5.1/5.2.1, ejecuta únicamente la migración de Fase 8.
+
+FUNCIONES DE FASE 8
+- Acceso Mi perfil desde el botón del encabezado y el botón de Inicio. Perfil con degradado, portada opcional, avatar, biografía, seguidores/siguiendo, playlists públicas, guardados y privacidad.
+- Abrir perfiles desde búsqueda social, feed, comentarios y chats; botones de Seguir, Mensaje, compartir, copiar enlace, bloquear y reportar. La acción Mensaje requiere amistad aceptada.
+- Badges CREADOR y MODERADOR SVG. Los nuevos usuarios reciben CLIENTE por trigger. El rango público se consulta en una tabla independiente y solo se cambia con RPC reservada al owner.
+- VYBE Studio: listado de usuarios (solo owner), filtros, CSV, rango, estado interno, métricas agregadas, feature flags, avisos de Inicio, apelaciones y moderación de palabras/notas.
+
+LÍMITES IMPORTANTES DE SEGURIDAD
+- El estado suspendido/bloqueado de Fase 8 es un estado interno de VYBE que cierra la sesión al iniciar o renovar la sesión; NO es una prohibición global irrevocable de Supabase Auth. Para ban/unban real se requiere una Supabase Edge Function con service_role guardada exclusivamente como secreto del servidor. Nunca añadir service_role a JS/HTML.
+- Reenviar verificación de correo a otra cuenta, bloquear IP, envío masivo de email y 2FA obligatorio de Studio requieren Edge Functions/configuración de Supabase Auth/MFA; no quedan habilitados solo con HTML/SQL cliente.
+- El modo mantenimiento/feature flags controla la navegación visual de la PWA; las operaciones sensibles siguen dependiendo de RLS y funciones del servidor.
+- Las estadísticas de Fase 8 son totales, verificados, nuevos 7 días, oyentes con sesiones en 7 días, minutos y tamaño de Storage. Retención, usuarios activos por pantalla, horas pico y ranking por género requieren eventos adicionales y no se presentan como métricas completas en esta fase.
+- La sección de artistas recientes agrupa la actividad de escucha del perfil; todavía no existe un directorio de artistas con fotos y seguidores propios.
+- Si Supabase no tiene instaladas las tablas sociales base (profiles, playlists, user_reports, feed_posts, direct_messages, listening_sessions) o las funciones vybe_admin_role / vybe_blocked_by_either_user, primero se debe completar la base SQL previa de tu versión 4.x. No ejecutes Fase 8 sobre un proyecto incompleto.
+
+REVISIÓN
+JavaScript y JSON pasan validación estática; IDs HTML y SVG se revisan antes de empaquetar. No se ha ejecutado esta migración en tu proyecto ni se ha probado OAuth, SMTP o Netlify real.
+
+
+ACTUALIZACIÓN 5.5.0
+- Revisar SETUP_5_5.txt.
+- Ejecutar database/VYBE_5_5_STUDIO_EXPANSION.sql antes de publicar los archivos de esta versión.
+
+
+VYBE 6.0 — COMPACT EXPERIENCE + PREMIUM
+- Barra inferior Inicio/Buscar/Biblioteca/Arcade; Social queda en el menú lateral.
+- Preferencias de visibilidad de insignias con RLS; nunca modifican rangos ni permisos.
+- Premium manual $2.500 COP por mes, con confirmación de pago mediante servidor.
+- Leer SETUP_VYBE_6_0.txt antes de ejecutar SQL o habilitar cobros.

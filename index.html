@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#08060f">
+  <meta name="description" content="VYBE MUSIC NEXUS 6.0 — experiencia compacta, VYBE Social, Arcade y Premium.">
+  <title>VYBE MUSIC 6.0 · COMPACT PREMIUM</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="vybe-icon.svg">
+  <link rel="apple-touch-icon" href="icons/vybe-192.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
+  <script src="https://checkout.wompi.co/widget.js"></script>
+</head>
+<body class="auth-locked">
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div><div class="grain"></div>
+  <section id="authGate" class="auth-gate" aria-label="Acceso a VYBE MUSIC">
+    <div class="auth-orbit auth-orbit-one"></div><div class="auth-orbit auth-orbit-two"></div>
+    <div class="auth-card">
+      <div class="auth-brand"><span class="auth-brand-mark">V</span><div><b>VYBE</b><small>MUSIC <em>NEXUS</em></small></div></div>
+      <div class="auth-gate-screen" data-auth-screen="welcome">
+        <span class="auth-eyebrow">TU UNIVERSO MUSICAL</span><h1>Tu música.<br><span>Tu universo.</span></h1>
+        <p>Entra a VYBE y lleva tu sonido contigo.</p>
+        <button class="auth-google-btn" id="authGoogleBtn" type="button"><span class="google-g">G</span> Continuar con Google</button>
+        <button class="auth-primary-btn" type="button" data-auth-screen-go="signup">Registrarme con email</button>
+        <button class="auth-link-btn" type="button" data-auth-screen-go="login">Ya tengo una cuenta · Iniciar sesión</button>
+        <small class="auth-legal">Al continuar aceptas las reglas de comunidad y el uso responsable de VYBE MUSIC.</small>
+      </div>
+      <div class="auth-gate-screen" data-auth-screen="login" hidden>
+        <button class="auth-back-btn" type="button" data-auth-screen-go="welcome">← Volver</button>
+        <span class="auth-eyebrow">QUÉ BUENO TENERTE DE VUELTA</span><h2>Iniciar sesión</h2><p>Entra con el correo y contraseña de tu cuenta VYBE.</p>
+        <form id="vybeLoginForm" class="auth-form" novalidate>
+          <label>Correo electrónico<input id="vybeLoginEmail" type="email" autocomplete="email" required maxlength="254" placeholder="tu@correo.com"></label>
+          <label>Contraseña<input id="vybeLoginPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="Tu contraseña"><button class="auth-show-password" type="button" data-password-toggle="vybeLoginPassword">Mostrar</button></label>
+          <button class="auth-primary-btn" type="submit">Entrar a VYBE</button>
+        </form>
+        <button class="auth-link-btn" type="button" data-auth-screen-go="forgot">Olvidé mi contraseña</button>
+        <button class="auth-link-btn" type="button" data-auth-screen-go="signup">Crear una cuenta nueva</button>
+      </div>
+      <div class="auth-gate-screen" data-auth-screen="signup" hidden>
+        <button class="auth-back-btn" type="button" data-auth-screen-go="welcome">← Volver</button>
+        <span class="auth-eyebrow">COMIENZA TU EXPERIENCIA</span><h2>Crear cuenta</h2><p>Solo necesitas registrarte y confirmar tu correo una vez.</p>
+        <form id="vybeSignupForm" class="auth-form" novalidate>
+          <label>Nombre de usuario<input id="vybeSignupUsername" autocomplete="username" required maxlength="20" placeholder="ej. vybe_player"><small>3–20 caracteres: letras, números y guion bajo.</small></label>
+          <label>Correo electrónico<input id="vybeSignupEmail" type="email" autocomplete="email" required maxlength="254" placeholder="tu@correo.com"></label>
+          <label>Contraseña<input id="vybeSignupPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Mínimo 8 caracteres"><button class="auth-show-password" type="button" data-password-toggle="vybeSignupPassword">Mostrar</button></label>
+          <div class="auth-strength"><div class="auth-strength-track"><i id="authStrengthBar"></i></div><small id="authStrengthText">Seguridad de la contraseña</small></div>
+          <label>Confirmar contraseña<input id="vybeSignupConfirm" type="password" autocomplete="new-password" required minlength="8" placeholder="Escribe otra vez tu contraseña"></label>
+          <button class="auth-primary-btn" type="submit">Crear mi cuenta</button>
+        </form>
+        <button class="auth-link-btn" type="button" data-auth-screen-go="login">Ya tengo cuenta</button>
+      </div>
+      <div class="auth-gate-screen" data-auth-screen="verify" hidden>
+        <div class="auth-mail-icon">✉</div><span class="auth-eyebrow">UN ÚLTIMO PASO</span><h2>Revisa tu correo</h2>
+        <p>Te enviamos un enlace de confirmación a:</p><b id="authPendingEmail" class="auth-pending-email">tu correo</b>
+        <p>Abre el mensaje y confirma tu dirección. Después inicia sesión normalmente. No volveremos a pedirte esta confirmación mientras conserves tu cuenta verificada.</p>
+        <button class="auth-primary-btn" type="button" id="authConfirmedBtn">Ya confirmé · Ir a iniciar sesión</button>
+        <button class="auth-secondary-btn" type="button" id="authResendBtn">Reenviar correo</button>
+        <button class="auth-link-btn" type="button" id="authChangeEmailBtn">Cambiar email</button>
+        <small class="auth-legal">Revisa también la carpeta de spam o correo no deseado.</small>
+      </div>
+      <div class="auth-gate-screen" data-auth-screen="forgot" hidden>
+        <button class="auth-back-btn" type="button" data-auth-screen-go="login">← Volver al acceso</button>
+        <span class="auth-eyebrow">RECUPERA TU CUENTA</span><h2>Restablecer contraseña</h2><p>Te enviaremos un enlace para crear una contraseña nueva.</p>
+        <form id="vybeForgotForm" class="auth-form" novalidate><label>Correo electrónico<input id="vybeForgotEmail" type="email" autocomplete="email" required placeholder="tu@correo.com"></label><button class="auth-primary-btn" type="submit">Enviar enlace</button></form>
+      </div>
+      <div class="auth-gate-screen" data-auth-screen="reset" hidden>
+        <span class="auth-eyebrow">PROTEGE TU CUENTA</span><h2>Nueva contraseña</h2><p>Elige una contraseña nueva de al menos 8 caracteres.</p>
+        <form id="vybeResetForm" class="auth-form" novalidate><label>Nueva contraseña<input id="vybeResetPassword" type="password" autocomplete="new-password" minlength="8" required></label><label>Confirmar contraseña<input id="vybeResetConfirm" type="password" autocomplete="new-password" minlength="8" required></label><button class="auth-primary-btn" type="submit">Guardar contraseña</button></form>
+      </div>
+      <div id="authGateMessage" class="auth-gate-message" role="status" aria-live="polite" hidden></div>
+      <div class="auth-footer"><span>VYBE MUSIC · NEXUS PREMIERE</span><span>Acceso protegido</span></div>
+    </div>
+  </section>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="menu-open-btn" id="drawerOpenBtn" type="button" aria-label="Abrir menú" aria-controls="vybeDrawer" aria-expanded="false"><span></span><span></span><span></span></button>
+      <div class="brand"><span class="brand-mark">V</span><div><b>VYBE</b><small>MUSIC NEXUS <em>ULTRA</em></small></div></div>
+      <div class="top-actions"><span id="connectionBadge" class="connection-badge"><i></i> Conectando</span><button class="round-btn" id="profileBtn" aria-label="Perfil y ajustes">◉</button></div>
+    </header>
+
+
+    <div class="drawer-backdrop" id="drawerBackdrop" hidden>
+      <aside class="vybe-drawer" id="vybeDrawer" role="dialog" aria-modal="true" aria-label="Menú de VYBE" aria-hidden="true">
+        <div class="drawer-topline"><span>VYBE · TU UNIVERSO</span><button id="drawerCloseBtn" type="button" aria-label="Cerrar menú">⌃</button></div>
+        <button class="drawer-profile-card" id="drawerProfileCard" type="button" data-drawer-action="profile">
+          <span class="drawer-avatar" id="drawerAvatar">V</span>
+          <span class="drawer-profile-copy"><b id="drawerDisplayName">Mi perfil</b><small id="drawerProfileHint">Ver perfil</small><em id="drawerRoleLabel" hidden></em><small class="drawer-premium-state" id="drawerPremiumState" hidden>✦ PREMIUM ACTIVO</small></span>
+          <span class="drawer-profile-chevron">⌄</span>
+        </button>
+        <div class="drawer-account-row">
+          <span class="drawer-account-mini" id="drawerAccountMini">V</span>
+          <span><b id="drawerAccountName">Tu espacio VYBE</b><small id="drawerAccountSubtitle">Música, amigos y descubrimientos</small></span>
+          <button type="button" data-drawer-action="add-friend" aria-label="Agregar amigos">＋</button>
+        </div>
+        <div class="drawer-divider"></div>
+        <nav class="drawer-nav" aria-label="Secciones de VYBE">
+          <button class="drawer-link" type="button" data-drawer-action="social"><span class="drawer-icon">◎</span><span>Social · Amigos y mensajes</span><i>›</i></button>
+          <button class="drawer-premium-link" type="button" data-drawer-action="premium"><span class="drawer-premium-mark">✦</span><span><b>PREMIUM</b><small>Más VYBE por $2.500 al mes</small></span><i>›</i></button>
+          <button class="drawer-link" type="button" data-drawer-action="privacy"><span class="drawer-icon">♙</span><span>Privacidad y seguridad</span><i>›</i></button>
+          <button class="drawer-link" type="button" data-drawer-action="stats"><span class="drawer-icon">⌁</span><span>Estadísticas de reproducción</span><i>›</i></button>
+          <button class="drawer-link" type="button" data-drawer-action="recent"><span class="drawer-icon">◷</span><span>Recientes</span><i>›</i></button>
+          <button class="drawer-link" type="button" data-drawer-action="notices"><span class="drawer-icon">♢</span><span>Tus avisos</span><i id="drawerNoticeCount"></i></button>
+          <button class="drawer-link" type="button" data-drawer-action="settings"><span class="drawer-icon">⚙</span><span>Configuración y privacidad</span><i>›</i></button>
+          <button class="drawer-link" type="button" data-drawer-action="support"><span class="drawer-icon">☏</span><span>Ayuda y soporte</span><i>›</i></button>
+        </nav>
+        <section class="drawer-activity-section">
+          <div class="drawer-section-heading"><b>Actividad</b><button type="button" data-drawer-action="activity">Ver todo ›</button></div>
+          <div class="drawer-friends" id="drawerFriends"><button class="drawer-friend-add" type="button" data-drawer-action="add-friend"><span>＋</span><small>Agregar amigos</small></button></div>
+        </section>
+        <section class="drawer-messages-section">
+          <div class="drawer-section-heading"><b>Mensajes</b><button type="button" data-drawer-action="messages" aria-label="Abrir mensajes">›</button><button class="drawer-compose" type="button" data-drawer-action="messages" aria-label="Nuevo mensaje">↗</button></div>
+          <div id="drawerMessages" class="drawer-messages"><p>Conecta con tus amigos para conversar.</p></div>
+        </section>
+        <button class="drawer-studio-link" id="drawerArtistEntry" type="button" data-drawer-action="artist-center" hidden><span>♫</span><span><b>Artist Center</b><small>Espacio privado de artista</small></span><i>›</i></button>
+        <button class="drawer-studio-link" id="drawerStudioEntry" type="button" data-drawer-action="studio" hidden><span>✦</span><span><b>VYBE Studio</b><small>Centro de control autorizado</small></span><i>›</i></button>
+        <div class="drawer-footer"><span>VYBE MUSIC · NEXUS ULTRA</span><button type="button" data-drawer-action="signout" id="drawerSignOutBtn">Cerrar sesión</button></div>
+      </aside>
+    </div>
+
+    <main id="mainView">
+      <section class="view active" id="homeView">
+        <div id="homeAnnouncements" class="home-announcements" hidden></div>
+        <div class="hero-panel">
+          <div class="hero-copy"><span class="eyebrow">TU UNIVERSO MUSICAL</span><h1>Tu música.<br><span>Tu universo.</span></h1><p>Descubre, juega y comparte lo que te mueve.</p><div class="hero-actions"><button class="primary-btn" data-go="search">Buscar música <b>↗</b></button><button class="glass-btn" data-go="stats">Mi semana</button><button class="home-profile-link" data-go="profile"><span>◉</span> Mi perfil</button></div></div>
+          <div class="hero-visual"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="hero-disc">V<span>♫</span></div><div class="hero-spark spark-a">✦</div><div class="hero-spark spark-b">♪</div></div>
+          <div class="hero-wave"></div>
+        </div>
+        <div class="section-head"><div><span class="eyebrow">TU SEMANA EN VYBE</span><h2>Así va tu ritmo</h2></div><button class="text-btn" data-go="stats">Ver estadísticas ↗</button></div>
+        <div class="weekly-card"><div class="weekly-main"><span class="metric-label">MINUTOS ESCUCHADOS</span><div><strong id="homeWeeklyMinutes">0</strong><span> min</span></div><small id="homeWeekRange">Esta semana · empieza el lunes</small></div><div class="weekly-spark" id="homeWeekBars" aria-label="Actividad semanal"></div><button class="share-mini" id="shareWeekHome" aria-label="Compartir resumen">↗</button></div>
+        <section class="streak-card" id="streakCard"><div class="streak-icon">🔥</div><div class="streak-copy"><span class="eyebrow">TU RACHA VYBE</span><b><span id="streakCount">0</span> días seguidos</b><small id="streakMessage">Escucha música cada día para encender tu racha.</small></div><div class="streak-days" id="streakDays" aria-label="Actividad de los últimos siete días"></div></section>
+        <section class="shelf"><div class="section-head"><div><span class="eyebrow">LO MEJOR DE AQUÍ</span><h2>Top de Colombia</h2></div><button class="text-btn" data-go="search">Ver todo ↗</button></div><div class="horizontal-list" id="topTracks"><p class="empty">Conectando catálogo...</p></div></section>
+        <section class="shelf home-upcoming-shelf" id="upcomingReleaseShelf" hidden><div class="section-head"><div><span class="eyebrow">NEXUS PREMIERE</span><h2>Próximos estrenos</h2></div><span class="release-type-pill">COUNTDOWN LIVE</span></div><div id="upcomingReleaseList" class="home-upcoming-list"></div></section>
+        <section class="shelf"><div class="section-head"><div><span class="eyebrow">VUELVE A TU VIBE</span><h2>Reproducido recientemente</h2></div><button class="text-btn" data-go="library">Historial ↗</button></div><div class="horizontal-list" id="recentTracks"></div></section>
+        <section class="shelf"><div class="section-head"><div><span class="eyebrow">HECHO PARA TU SONIDO</span><h2>Tu VYBE Mix</h2></div><button class="text-btn" data-go="dj">Personalizar ↗</button></div><div class="horizontal-list" id="forYouTracks"><p class="empty">Conoce canciones de tu catálogo.</p></div></section>
+        <section class="shelf"><div class="section-head"><div><span class="eyebrow">TU ESPACIO</span><h2>Accesos rápidos</h2></div></div><div class="feature-grid"><button class="feature-tile tile-fav" data-go="library"><span>♥</span><b>Tus favoritos</b><small>Lo que siempre vuelve</small></button><button class="feature-tile tile-arcade" data-go="arcade"><span>✦</span><b>VYBE ARCADE</b><small>Juega con tu música</small></button><button class="feature-tile tile-premium" data-go="premium"><span>✦</span><b>VYBE PREMIUM</b><small>Personaliza tu universo</small></button><button class="feature-tile tile-dj" data-go="dj"><span>✧</span><b>VYBE AI DJ</b><small>Tu sesión inteligente</small></button></div></section>
+      </section>
+
+      <section class="view" id="searchView">
+        <div class="page-heading"><span class="eyebrow">ENCUENTRA TU PRÓXIMA CANCIÓN</span><h1>Buscar</h1><p>Encuentra canciones, artistas y álbumes de VYBE.</p></div>
+        <label class="search-box"><span>⌕</span><input id="searchInput" placeholder="¿Qué quieres escuchar?" autocomplete="off"></label>
+        <div class="chips" id="searchFilters"><button class="chip selected" data-filter="all">Todo</button><button class="chip" data-filter="local">Locales</button><button class="chip" data-filter="liked">Favoritos</button></div>
+        <div class="result-caption" id="searchCaption">CATÁLOGO VYBE</div><div id="searchResults" class="track-list"></div>
+      </section>
+
+      <section class="view" id="djView">
+        <div class="page-heading"><span class="eyebrow">VYBE INTELLIGENCE ENGINE</span><h1>AI DJ <span class="dj-live">LOCAL</span></h1><p>Un set dinámico creado con tu catálogo. Funciona sin cuentas ni servicios de IA externos.</p></div>
+        <div class="dj-hero"><div class="dj-orb"><span>V</span><i>✦</i></div><div class="dj-hero-copy"><span class="eyebrow">NEXUS DJ STUDIO</span><h2>La música sigue tu momento.</h2><p>Analiza géneros, energía, títulos y tus reproducciones locales para ordenar una sesión coherente.</p><div class="dj-status"><i></i><span id="djTrackCount">0 pistas disponibles</span></div></div></div>
+        <div class="dj-controls-card">
+          <div class="dj-control-heading"><div><span class="eyebrow">01 / DEFINE TU VIBE</span><h2>Diseña tu sesión</h2></div><span class="dj-chip">SMART SET</span></div>
+          <label class="dj-field">Ambiente<select id="djMood"><option value="discover">Descubrimiento</option><option value="energy">Energía</option><option value="focus">Enfoque</option><option value="chill">Relajado</option><option value="night">Noche</option><option value="party">Fiesta</option><option value="romance">Romántico</option></select></label>
+          <div class="dj-range-row"><label for="djEnergy">Intensidad</label><strong id="djEnergyValue">3 / 5</strong></div><input class="dj-range" id="djEnergy" type="range" min="1" max="5" value="3">
+          <label class="dj-field">Duración de la sesión<select id="djDuration"><option value="15">15 minutos</option><option value="30" selected>30 minutos</option><option value="45">45 minutos</option><option value="60">60 minutos</option></select></label>
+          <label class="dj-field">Describe tu momento <input id="djPrompt" maxlength="100" placeholder="Ej. música para entrenar y subir energía"></label>
+          <div class="dj-actions"><button class="primary-btn" id="djBuildBtn">✧ Crear mi sesión</button><button class="secondary-btn" id="djPlayBtn" disabled>▶ Reproducir set</button></div>
+          <p class="dj-privacy">Procesamiento local: tus búsquedas y gustos no se envían a una IA externa.</p>
+        </div>
+        <div class="dj-session-card"><div class="section-head"><div><span class="eyebrow">02 / TU SELECCIÓN</span><h2 id="djMixTitle">Tu sesión está esperando</h2></div><button class="text-btn" id="djShareBtn" disabled>Compartir ↗</button></div><div class="dj-mix-meta" id="djMixMeta">Crea un set para ver aquí la selección y el orden sugerido.</div><div id="djMixList" class="track-list"><p class="empty">Aún no has creado una sesión.</p></div></div>
+        <div class="dj-controls-card dj-automation"><div class="dj-control-heading"><div><span class="eyebrow">03 / AUTOMIX</span><h2>Continuidad inteligente</h2></div><span class="dj-chip">LIVE MIX</span></div><label class="setting-row"><span><b>Continuar automáticamente</b><small>Reproducir la siguiente pista del set</small></span><input type="checkbox" id="djAutoNext" checked></label><label class="setting-row"><span><b>Fundido suave entre pistas</b><small>Reduce el volumen al terminar cada canción</small></span><input type="checkbox" id="djFadeToggle" checked></label><div class="dj-range-row"><label for="djFadeSeconds">Duración del fundido</label><strong id="djFadeValue">4 s</strong></div><input class="dj-range" id="djFadeSeconds" type="range" min="2" max="8" value="4"></div>
+        <div class="dj-assistant-card"><span class="eyebrow">VYBE SOUND INTELLIGENCE</span><h2>¿No sabes qué poner?</h2><p>Escribe cómo te sientes y el DJ traducirá tu idea a un ambiente musical usando las etiquetas disponibles.</p><div class="dj-prompt-chips"><button class="chip" data-dj-prompt="Necesito concentrarme">Enfoque</button><button class="chip" data-dj-prompt="Quiero entrenar con energía">Entrenamiento</button><button class="chip" data-dj-prompt="Quiero relajarme de noche">Noche chill</button><button class="chip" data-dj-prompt="Quiero una fiesta">Fiesta</button></div><div id="djInsight" class="dj-insight">Tu DJ está listo para analizar tu momento.</div></div>
+      </section>
+
+      <section class="view" id="libraryView">
+        <div class="page-heading row-between"><div><span class="eyebrow">TU MÚSICA, A TU MANERA</span><h1>Biblioteca</h1><p>Todo lo que has guardado y escuchado.</p></div><button class="round-btn" id="importBtn" title="Importar música">＋</button></div>
+        <input type="file" id="fileInput" accept="audio/*" multiple hidden>
+        <div class="library-actions"><button class="secondary-btn" id="newPlaylistBtn">＋ Nueva playlist</button><button class="secondary-btn" id="shareLibraryBtn">↗ Compartir</button></div>
+        <div class="chips scroll-chips"><button class="chip selected" data-lib="all">Todo</button><button class="chip" data-lib="liked">♥ Favoritos</button><button class="chip" data-lib="local">Archivos locales</button><button class="chip" data-lib="recent">Historial</button><button class="chip" data-lib="playlists">Playlists</button></div>
+        <div class="library-shortcuts"><button class="library-row" data-lib="recent"><span class="shortcut-icon green">◷</span><span><b>Escuchado recientemente</b><small>Tu historial de reproducción</small></span><i>›</i></button><button class="library-row" data-lib="local"><span class="shortcut-icon blue">♫</span><span><b>Archivos locales</b><small>Música importada en este dispositivo</small></span><i>›</i></button><button class="library-row" data-lib="liked"><span class="shortcut-icon violet">♥</span><span><b>Canciones que te gustan</b><small>Tu colección favorita</small></span><i>›</i></button></div>
+        <div id="libraryTracks" class="track-list"></div><div id="playlistList" class="playlist-list"></div>
+        <section class="public-playlists-section"><div class="section-head"><div><span class="eyebrow">DESCUBRE Y COMPARTE</span><h2>Playlists de VYBE</h2><p class="section-subtitle">Listas públicas para todos los usuarios</p></div><button class="text-btn" id="refreshPublicPlaylistsBtn">Actualizar ↻</button></div><div id="publicPlaylistList" class="public-playlist-grid"><p class="empty">Conectando playlists públicas…</p></div></section>
+      </section>
+
+      <section class="view" id="statsView">
+        <div class="page-heading"><span class="eyebrow">TUS DATOS, TU HISTORIA</span><h1>Tu semana</h1><p>Tu contador empieza de nuevo cada lunes. Tu historial semanal se conserva.</p></div>
+        <div class="stats-hero"><span class="eyebrow">VYBE WEEKLY RECAP</span><div class="stats-number"><strong id="statsMinutes">0</strong><span>MIN</span></div><p id="statsWeekLabel">Tiempo escuchado esta semana</p><div class="week-bars" id="weekBars"></div><div class="week-days"><span>LUN</span><span>MAR</span><span>MIÉ</span><span>JUE</span><span>VIE</span><span>SÁB</span><span>DOM</span></div></div>
+        <div class="stats-grid"><div class="stat-box"><small>CANCIONES</small><b id="statsSongs">0</b><span>reproducciones</span></div><div class="stat-box"><small>ARTISTA TOP</small><b id="statsArtist">—</b><span>de esta semana</span></div><div class="stat-box"><small>CANCIÓN TOP</small><b id="statsTrack">—</b><span>más reproducida</span></div><div class="stat-box"><small>DÍAS ACTIVOS</small><b id="statsDays">0/7</b><span>esta semana</span></div></div>
+        <button class="primary-btn full-btn" id="shareWeekBtn">Crear y compartir mi VYBE Wrapped ↗</button>
+        <div class="section-head"><div><span class="eyebrow">TUS SEMANAS ANTERIORES</span><h2>Historial semanal</h2></div></div><div id="weeklyArchive" class="archive-list"></div>
+        <div class="section-head"><div><span class="eyebrow">TU ACTIVIDAD</span><h2>Últimas reproducciones</h2></div></div><div id="statsRecent" class="track-list"></div>
+        <section class="wrapped-section"><div class="section-head"><div><span class="eyebrow">TU HISTORIA MUSICAL</span><h2>VYBE Wrapped</h2></div><span class="dj-chip">PERSONAL</span></div><div class="wrapped-grid"><article class="wrapped-card"><span class="eyebrow">ESTE MES</span><strong id="wrappedMonthMinutes">0</strong><small>minutos escuchados</small><p id="wrappedMonthTop">Tu mes musical está comenzando.</p><button class="secondary-btn" id="shareMonthWrapped">Compartir mes ↗</button></article><article class="wrapped-card wrapped-year"><span class="eyebrow">ESTE AÑO</span><strong id="wrappedYearMinutes">0</strong><small>minutos escuchados</small><p id="wrappedYearTop">Tu año musical está comenzando.</p><button class="secondary-btn" id="shareYearWrapped">Compartir año ↗</button></article></div><p class="hint">El resumen usa tu historial de escucha. Con sesión iniciada, VYBE puede sincronizarlo con Supabase cuando ejecutes la migración.</p></section>
+      </section>
+
+      <section class="view" id="socialView">
+        <div class="page-heading"><span class="eyebrow">LA MÚSICA SE DISFRUTA JUNTOS</span><h1>VYBE Social</h1><p>Amigos, mensajes y playlists compartidas.</p></div>
+        <div id="authPanel" class="social-panel"><div class="panel-icon">◎</div><h2>Entra a tu universo</h2><p>Crea una cuenta para sincronizar tu perfil, agregar amigos y usar el chat.</p><label class="field-label">Correo electrónico<input id="authEmail" type="email" placeholder="tu@correo.com" autocomplete="email"></label><label class="field-label">Contraseña<input id="authPassword" type="password" placeholder="Mínimo 8 caracteres" autocomplete="current-password"></label><label class="field-label" id="usernameWrap">Nombre de usuario<input id="authUsername" placeholder="ej. vybe_player" maxlength="20" autocomplete="username"></label><div class="auth-actions"><button class="primary-btn" id="signUpBtn">Crear cuenta</button><button class="secondary-btn" id="signInBtn">Iniciar sesión</button></div><small class="privacy-note">Perfil privado por defecto. Comparte solo lo que quieras. No publiques datos personales ni ubicación.</small></div>
+        <div id="socialContent" hidden><div class="profile-card"><div class="profile-avatar" id="myAvatar">V</div><div class="profile-copy"><span class="eyebrow">TU PERFIL VYBE</span><b id="myDisplayName">Mi perfil</b><small id="myUsername">@usuario</small></div><button class="text-btn" id="signOutBtn">Salir</button></div>
+          <div class="social-panel vybe-notes"><div class="section-head"><div><span class="eyebrow">VYBE FEED</span><h2>Lo que está sonando</h2></div><span class="note-expiry">24 H</span></div><div class="note-compose"><input id="noteInput" maxlength="120" placeholder="¿Qué estás escuchando o sintiendo?"><button class="primary-btn" id="publishNoteBtn">Publicar</button></div><div id="notesFeed" class="notes-feed"><p class="empty">Publica tu vibra y comparte lo que estás escuchando.</p></div></div>
+          <div class="social-panel vybe-clips"><div class="section-head"><div><span class="eyebrow">VYBE COMMUNITY</span><h2>Clips musicales</h2></div><button class="text-btn" id="addClipBtn">＋ Subir clip</button></div><input id="clipFileInput" type="file" accept="video/mp4,video/webm,video/*" hidden><div id="clipsFeed" class="clips-feed"><div class="clip-empty"><b>Tu feed musical empieza aquí</b><small>Comparte clips cortos con música que tengas permiso para usar.</small></div></div></div><div class="social-panel"><span class="eyebrow">ENCUENTRA A TUS AMIGOS</span><h2>Agregar amigo</h2><div class="inline-form"><input id="friendSearch" placeholder="Nombre de usuario exacto"><button class="primary-btn" id="friendSearchBtn">Buscar</button></div><div id="friendSearchResult"></div></div><div class="social-panel"><div class="section-head"><div><span class="eyebrow">TU CÍRCULO</span><h2>Solicitudes</h2></div><button class="text-btn" id="refreshSocialBtn">Actualizar ↻</button></div><div id="friendRequests" class="compact-list"></div><div class="section-head"><div><h2>Amigos</h2></div></div><div id="friendsList" class="compact-list"></div></div><div class="social-panel"><span class="eyebrow">VYBE FUSION</span><h2>Mezcla musical</h2><p>Combina tus favoritos con los de un amigo para crear una playlist compartida.</p><select id="fusionFriend"><option value="">Selecciona un amigo</option></select><button class="primary-btn full-btn" id="fusionBtn">Crear mi Fusion ✨</button><div id="fusionResult"></div></div><div class="social-panel" id="vybeMessagesSection"><span class="eyebrow">MENSAJES PRIVADOS</span><h2>Chat con amigos</h2><div class="inline-form"><select id="chatFriend"><option value="">Selecciona un amigo</option></select><button class="secondary-btn" id="loadChatBtn">Abrir chat</button></div><div id="chatMessages" class="chat-messages"><p class="empty">Selecciona un amigo para ver la conversación.</p></div><div class="inline-form chat-compose"><input id="chatInput" placeholder="Escribe un mensaje…" maxlength="500"><button class="primary-btn" id="sendChatBtn">Enviar</button></div><small class="privacy-note">Chat solo entre amigos aceptados. Puedes bloquear o reportar desde el perfil del usuario.</small></div></div>
+      </section>
+
+      <section class="view" id="arcadeView">
+        <div class="page-heading"><span class="eyebrow">JUEGA CON TU MÚSICA</span><h1>VYBE ARCADE</h1><p>Cinco experiencias musicales, récords y desafíos táctiles.</p></div>
+        <div class="games-grid"><button class="game-card" data-game="snake"><span>🐍</span><b>VYBE Snake</b><small>Recoge notas y suma puntos</small></button><button class="game-card" data-game="memory"><span>🧠</span><b>VYBE Memory</b><small>Encuentra las parejas</small></button><button class="game-card" data-game="quiz"><span>🎤</span><b>VYBE Quiz</b><small>Demuestra lo que sabes</small></button><button class="game-card" data-game="rhythm"><span>🥁</span><b>VYBE Rhythm</b><small>Marca el pulso y mejora tu récord</small></button><button class="game-card" data-game="reflex"><span>⚡</span><b>VYBE Reflex</b><small>Prueba tus reflejos y precisión</small></button></div>
+        <div class="game-stage" id="gameStage"><span class="eyebrow">ARCADE</span><h2>Elige un juego</h2><p>Los controles están optimizados para pantalla táctil.</p></div>
+        <div class="record-card"><span>🏆</span><div><b>Tus récords</b><small id="arcadeRecords">Snake 0 · Memory 0 · Quiz 0 · Rhythm 0</small></div></div>
+      </section>
+
+      <section class="view premium-page" id="premiumView">
+        <div class="premium-topline"><button class="round-btn" data-go="back" aria-label="Volver">←</button><span>VYBE MEMBERSHIP</span><span class="premium-top-icon">✦</span></div>
+        <section class="premium-hero-card">
+          <div class="premium-orbit premium-orbit-one"></div><div class="premium-orbit premium-orbit-two"></div>
+          <span class="premium-kicker">TU UNIVERSO, A OTRO NIVEL</span>
+          <div class="premium-wordmark"><span>V</span><div><b>VYBE</b><small>PREMIUM</small></div></div>
+          <h1>Tu VYBE.<br><span>Sin límites de estilo.</span></h1>
+          <p>Personaliza tu experiencia, descubre tus estadísticas y luce tu perfil con identidad Premium.</p>
+          <div class="premium-price-line"><strong>$2.500</strong><span>COP / 1 mes</span></div>
+          <small class="premium-renew-note">Un mes de acceso · renovación manual · sin cobros automáticos.</small>
+          <button class="premium-buy-btn" id="premiumBuyBtn" type="button">Comprar 1 mes · $2.500</button>
+          <div class="premium-status-line" id="premiumStatusMessage" role="status" aria-live="polite">Consulta tu estado de membresía aquí.</div>
+        </section>
+        <section class="premium-section">
+          <div class="section-head"><div><span class="eyebrow">LO QUE INCLUYE</span><h2>VYBE Premium</h2></div><span class="premium-pill">MEMBERSHIP</span></div>
+          <div class="premium-benefits-grid">
+            <article class="premium-benefit"><span>✦</span><b>Temas exclusivos</b><small>Paletas Ocean, Aurora y Platinum para personalizar VYBE.</small></article>
+            <article class="premium-benefit"><span>◈</span><b>Insignia Premium</b><small>Distintivo de membresía independiente de tu rango verificado.</small></article>
+            <article class="premium-benefit"><span>⌁</span><b>Historial ampliado</b><small>Archivo de hasta 52 semanas de estadísticas locales disponibles.</small></article>
+            <article class="premium-benefit"><span>◎</span><b>Perfil destacado</b><small>Acabado Premium opcional en tu propio perfil.</small></article>
+            <article class="premium-benefit"><span>✧</span><b>Estilo de perfil</b><small>Realce visual de tu propio perfil y tarjeta de cuenta.</small></article>
+            <article class="premium-benefit"><span>☏</span><b>Soporte prioritario</b><small>Tus solicitudes se marcan como prioritarias para el equipo.</small></article>
+          </div>
+        </section>
+        <section class="premium-section premium-manage-card">
+          <div><span class="eyebrow">TU MEMBRESÍA</span><h2 id="premiumMembershipTitle">Aún no tienes Premium</h2><p id="premiumMembershipDetail">Activa un mes cuando quieras. El plan no se renueva automáticamente.</p></div>
+          <button class="secondary-btn" id="premiumRefreshBtn" type="button">Comprobar estado</button>
+        </section>
+        <p class="premium-terms">El acceso Premium se activa únicamente tras confirmar el pago mediante el aviso seguro del proveedor de pagos. La pantalla de retorno no confirma por sí sola una compra. La membresía se activa solo con confirmación válida del servidor. No hay renovación automática.</p>
+      </section>
+
+      <section class="view" id="studioView">
+        <div class="page-heading"><span class="eyebrow">VYBE CREATOR TOOLS</span><h1>VYBE Studio</h1><p>Centro de operaciones del catálogo oficial.</p></div>
+        <div class="studio-locked social-panel" id="studioLocked"><div class="panel-icon">✦</div><h2>Studio protegido</h2><p>Esta área solo aparece para cuentas autorizadas como administradoras. Inicia sesión con tu cuenta administradora.</p><button class="primary-btn" data-go="social">Ir a mi cuenta</button></div>
+        <div id="studioAdminPanel" hidden>
+          <div class="studio-banner"><div><span class="eyebrow">NEXUS CONTROL CENTER · 5.3</span><h2>Bienvenido a VYBE Studio</h2><p>Centro de operaciones: catálogo, lanzamientos, comunidad, permisos y salud del sistema.</p><span class="studio-pill is-on" id="studioRoleTag">Comprobando rol…</span></div><div class="studio-banner-actions"><button class="studio-refresh" id="studioExportBtn" data-studio-roles="owner,admin,catalog_editor,analyst">⇩ Exportar catálogo CSV</button><button class="studio-refresh" id="studioBackupBtn" data-studio-roles="owner,admin,catalog_editor,analyst">◈ Inventario JSON</button><button class="studio-refresh" id="studioRefreshBtn">↻ Actualizar</button></div></div>
+          <section class="studio-command-center" aria-label="Command Center">
+            <div class="section-head"><div><span class="eyebrow">VYBE COMMAND CENTER</span><h2>Centro de operaciones</h2><p class="hint">Accesos directos a los módulos habilitados para tu rol.</p></div></div>
+            <div class="studio-command-grid">
+              <button type="button" class="studio-command-card" data-studio-jump="studioUsersSection" data-studio-roles="owner"><span>♙</span><b>Usuarios</b><small>Perfiles y rangos</small></button>
+              <button type="button" class="studio-command-card" data-studio-jump="studioModerationSection" data-studio-roles="owner,admin,moderator,analyst"><span>⚑</span><b>Moderación</b><small>Reportes y apelaciones</small></button>
+              <button type="button" class="studio-command-card" data-studio-jump="studioCatalogSection" data-studio-roles="owner,admin,catalog_editor"><span>♫</span><b>Catálogo</b><small>Canciones y metadatos</small></button>
+              <button type="button" class="studio-command-card" data-studio-jump="studioReleaseSection" data-studio-roles="owner,admin,catalog_editor,analyst"><span>◷</span><b>Lanzamientos</b><small>Calendario y estrenos</small></button>
+              <button type="button" class="studio-command-card" data-studio-jump="studioContentSection" data-studio-roles="owner"><span>▧</span><b>Contenido</b><small>Inicio y anuncios</small></button>
+              <button type="button" class="studio-command-card" data-studio-jump="studioAnalyticsSection" data-studio-roles="owner,admin,analyst"><span>⌁</span><b>Analytics</b><small>Usuarios y escucha</small></button>
+              <button type="button" class="studio-command-card" data-studio-jump="studioTeamSection" data-studio-roles="owner"><span>♧</span><b>Equipo</b><small>Autorizaciones</small></button>
+              <button type="button" class="studio-command-card" data-studio-jump="studioSystemSection" data-studio-roles="owner,admin,catalog_editor,moderator,analyst"><span>◈</span><b>Sistema</b><small>Auditoría y salud</small></button>
+              <button type="button" class="studio-command-card" data-studio-jump="studioAssetsSection" data-studio-roles="owner,admin,catalog_editor"><span>▧</span><b>Asset Manager</b><small>Audio, portadas y Canvas</small></button>
+              <button type="button" class="studio-command-card" data-studio-jump="studioArtistsSection" data-studio-roles="owner,admin"><span>♫</span><b>Artist Center</b><small>Artistas y solicitudes</small></button>
+              <button type="button" class="studio-command-card" data-studio-jump="studioNotificationsSection" data-studio-roles="owner,admin"><span>♢</span><b>Notifications</b><small>Avisos segmentados</small></button>
+              <button type="button" class="studio-command-card" data-studio-jump="studioFeatureSection" data-studio-roles="owner"><span>⏻</span><b>Feature Control</b><small>Funciones de VYBE</small></button>
+              <button type="button" class="studio-command-card" data-studio-jump="studioSupportSection" data-studio-roles="owner,admin,moderator"><span>☏</span><b>Support</b><small>Tickets y respuestas</small></button>
+              <button type="button" class="studio-command-card" data-studio-jump="studioTrashSection" data-studio-roles="owner,admin,catalog_editor"><span>♲</span><b>Trash</b><small>Recuperar canciones</small></button>
+              <button type="button" class="studio-command-card" data-studio-jump="studioMonitorSection" data-studio-roles="owner,admin,analyst"><span>⌁</span><b>System Monitor</b><small>Storage y errores</small></button>
+              <button type="button" class="studio-command-card" data-studio-jump="studioExperimentsSection" data-studio-roles="owner,admin"><span>⚗</span><b>Experiments</b><small>Pruebas por cohortes</small></button>
+            </div>
+          </section>
+          <div class="studio-metrics studio-metrics-wide"><article><small>CANCIONES</small><b id="studioMetricSongs">—</b></article><article><small>PUBLICADAS</small><b id="studioMetricPublished">—</b></article><article><small>PLAYLISTS</small><b id="studioMetricPlaylists">—</b></article><article><small>MINUTOS · 30 DÍAS</small><b id="studioMetricMinutes">—</b></article><article><small>OYENTES · 30 DÍAS</small><b id="studioMetricListeners">—</b></article><article><small>REPORTES ABIERTOS</small><b id="studioMetricReports">—</b></article></div>
+          <div id="studioUsersSection" class="studio-admin-section" data-studio-roles="owner"><div class="section-head"><div><span class="eyebrow">NEXUS IDENTITY CONTROL</span><h2>Perfiles y usuarios</h2></div><div class="studio-banner-actions"><button class="studio-refresh" id="studioUsersExportBtn" type="button">⇩ CSV</button><button class="studio-refresh" id="studioUsersRefreshBtn" type="button">↻ Usuarios</button></div></div><div class="studio-user-tools"><input id="studioUsersSearch" type="search" placeholder="Buscar nombre, usuario o correo…" aria-label="Buscar usuarios"><select id="studioUsersFilter"><option value="all">Todos los usuarios</option><option value="creator">CREADOR</option><option value="moderator">MODERADOR</option><option value="client">CLIENTE</option><option value="verified">Correo verificado</option><option value="unverified">Sin verificar</option><option value="suspended">Suspendidos</option><option value="blocked">Bloqueados</option></select></div><div id="studioUsersList" class="studio-list"><p class="studio-empty">Ejecuta la migración de Fase 8 y pulsa Usuarios.</p></div><p class="hint">Los rangos se asignan mediante RPC protegida: solo CREADOR puede cambiarlos. El estado suspendido/bloqueado es un control interno de VYBE; el bloqueo total de Auth requiere una Edge Function administrativa.</p></div>
+          <div id="studioAnalyticsSection" class="studio-admin-section" data-studio-roles="owner,admin,analyst"><div class="section-head"><div><span class="eyebrow">ANALYTICS PRO · FASE 8</span><h2>Usuarios y almacenamiento</h2></div><button class="studio-refresh" id="studioPhase8MetricsBtn" type="button">Actualizar</button></div><div class="studio-metrics studio-metrics-wide"><article><small>USUARIOS</small><b id="phase8UsersTotal">—</b></article><article><small>VERIFICADOS</small><b id="phase8UsersVerified">—</b></article><article><small>NUEVOS · 7 DÍAS</small><b id="phase8UsersNew">—</b></article><article><small>ACTIVOS · 7 DÍAS</small><b id="phase8UsersActive">—</b></article><article><small>MINUTOS · 7 DÍAS</small><b id="phase8Minutes">—</b></article><article><small>STORAGE · AUDIO/COVERS/CANVAS</small><b id="phase8Storage">—</b></article></div></div>
+          <div id="studioContentSection" class="studio-admin-section" data-studio-roles="owner"><div class="section-head"><div><span class="eyebrow">CONTENT CONTROL</span><h2>Inicio, anuncios y funciones</h2></div><button class="studio-refresh" id="studioPhase8ContentRefreshBtn" type="button">↻ Actualizar</button></div><div class="phase8-flags" id="phase8FeatureFlags"><p class="studio-empty">Cargando funciones…</p></div><form id="phase8AnnouncementForm" class="studio-form"><label class="field-label">Título del anuncio<input id="phase8AnnouncementTitle" maxlength="120" required placeholder="Novedades de VYBE"></label><label class="field-label">Mensaje<textarea id="phase8AnnouncementBody" rows="3" maxlength="1200" required placeholder="Escribe el aviso que verán los usuarios…"></textarea></label><button class="primary-btn full-btn" type="submit">Publicar anuncio en Inicio</button></form><div id="phase8AnnouncementsList" class="studio-list"><p class="studio-empty">Todavía no hay anuncios.</p></div></div>
+          <div id="studioAdvancedModerationSection" class="studio-admin-section" data-studio-roles="owner,admin,moderator"><div class="section-head"><div><span class="eyebrow">TRUST & SAFETY</span><h2>Moderación avanzada</h2></div></div><div id="phase8AppealsList" class="studio-list"><p class="studio-empty">No hay apelaciones cargadas.</p></div><form id="phase8BlockedWordForm" class="inline-form"><input id="phase8BlockedWordInput" maxlength="80" placeholder="Palabra o frase a bloquear"><button class="primary-btn" type="submit">Añadir</button></form><div id="phase8BlockedWordsList" class="studio-list"><p class="studio-empty">Lista de palabras vacía.</p></div><p class="hint">La lista se guarda en Supabase; para que también filtre el texto antes de publicarlo, cada formulario de Feed/chat debe aplicar esa validación en el servidor.</p></div>
+          <div class="studio-status" id="studioStatus" role="status">Listo para administrar.</div><p class="hint">El inventario JSON y el CSV respaldan metadatos y enlaces, no los archivos binarios. Para respaldo completo, copia también los buckets audio, covers y canvas desde Supabase.</p>
+          <div class="studio-admin-section" data-studio-roles="owner,admin,analyst"><div class="section-head"><div><span class="eyebrow">ANALYTICS</span><h2>Top de canciones · 30 días</h2></div></div><div id="studioTopTracks" class="studio-list"><p class="studio-empty">Cargando estadísticas…</p></div><p class="hint">El ranking usa minutos escuchados acumulados. Los bloques representan segmentos de registro, no reproducciones únicas.</p></div>
+          <div class="studio-admin-section" data-studio-roles="owner,admin,catalog_editor"><div class="section-head"><div><span class="eyebrow">PUBLICACIÓN INDIVIDUAL</span><h2>Subir canción</h2></div></div>
+            <div class="social-panel"><form id="studioUploadForm" class="studio-form">
+              <label class="field-label">Título de la canción<input id="studioTitle" maxlength="120" required placeholder="Nombre de la canción"></label>
+              <label class="field-label">Artista<input id="studioArtist" maxlength="120" required placeholder="Nombre del artista"></label>
+              <label class="field-label">Álbum<input id="studioAlbum" maxlength="120" placeholder="Nombre del álbum"></label>
+              <label class="field-label">Género<input id="studioGenre" maxlength="60" placeholder="Urbano, pop, salsa…"></label>
+              <label class="field-label">Archivo de audio<input id="studioAudioFile" type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac" required></label>
+              <label class="field-label">Portada (opcional)<input id="studioCoverFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+              <label class="field-label">Canvas MP4/WebM (opcional)<input id="studioCanvasFile" type="file" accept="video/mp4,video/webm"></label>
+              <label class="field-label">Letra sincronizada LRC (opcional)<textarea id="studioLyricsLrc" rows="4" maxlength="12000" placeholder="[00:00.00]Primera línea"></textarea></label>
+              <label class="setting-row studio-featured"><span><b>Destacar en Top de Colombia</b><small>Marca la canción como destacada.</small></span><input id="studioFeatured" type="checkbox"></label>
+              <button class="primary-btn full-btn" id="studioPublishBtn" type="submit">Subir y publicar en VYBE ↗</button>
+              <p class="hint">Formatos admitidos: MP3, M4A, AAC, OGG, OPUS, WAV y FLAC. Límites de esta versión: audio 48 MB, portada 8 MB y Canvas 20 MB.</p>
+            </form></div>
+          </div>
+          <div class="studio-admin-section" data-studio-roles="owner,admin,catalog_editor"><div class="section-head"><div><span class="eyebrow">IMPORTACIÓN MASIVA</span><h2>Subir varias canciones</h2></div></div>
+            <div class="social-panel"><form id="studioBatchForm" class="studio-form">
+              <label class="field-label">Artista común<input id="studioBatchArtist" maxlength="120" required placeholder="Artista de estas canciones"></label>
+              <label class="field-label">Álbum común<input id="studioBatchAlbum" maxlength="120" placeholder="Álbum (opcional)"></label>
+              <label class="field-label">Género<input id="studioBatchGenre" maxlength="60" placeholder="Género (opcional)"></label>
+              <label class="field-label">Portada para el lote (opcional)<input id="studioBatchCoverFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+              <label class="field-label">Archivos de audio<input id="studioBatchAudioFiles" type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac" multiple required></label>
+              <button class="primary-btn full-btn" id="studioBatchBtn" type="submit">Importar lote a VYBE ↗</button>
+              <p class="hint">El título se toma del nombre de cada archivo. Se publican individualmente para que un fallo no detenga todo el lote.</p>
+            </form></div>
+          </div>
+          <div class="studio-admin-section" data-studio-roles="owner,admin,catalog_editor"><div class="section-head"><div><span class="eyebrow">IMPORTACIÓN CON METADATOS</span><h2>Importar álbum con CSV</h2></div></div>
+            <div class="social-panel"><form id="studioManifestForm" class="studio-form">
+              <p class="hint">Sube un CSV con columnas filename,title,artist,album,genre,is_featured,lyrics_lrc y selecciona los audios correspondientes. Cada archivo se registra por separado.</p>
+              <label class="field-label">Archivo CSV de metadatos<input id="studioManifestCsv" type="file" accept=".csv,text/csv" required></label>
+              <label class="field-label">Audios del álbum<input id="studioManifestAudios" type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac" multiple required></label>
+              <button class="secondary-btn" type="button" id="studioCsvTemplateBtn">Descargar plantilla CSV</button>
+              <button class="primary-btn full-btn" id="studioManifestBtn" type="submit">Importar álbum desde CSV ↗</button>
+            </form></div>
+          </div>
+          <div id="studioReleaseSection" class="studio-admin-section studio-release-section" data-studio-roles="owner,admin,catalog_editor,analyst">
+            <div class="section-head"><div><span class="eyebrow">VYBE RELEASE MANAGER</span><h2>Programar lanzamientos</h2><p class="hint">Singles y álbumes con fecha, hora local y cronómetro en vivo.</p></div><span class="studio-release-chip">NEXUS PREMIERE</span></div>
+            <div class="release-hero"><div><span class="release-kicker">TU PRÓXIMO ESTRENO</span><b id="releasePreviewTitle">Prepara tu lanzamiento</b><small id="releasePreviewMeta">Selecciona una fecha y hora para activar el cronómetro.</small></div><div class="release-countdown" id="releasePreviewCountdown"><span><b>--</b><small>DÍAS</small></span><i>:</i><span><b>--</b><small>HRS</small></span><i>:</i><span><b>--</b><small>MIN</small></span><i>:</i><span><b>--</b><small>SEG</small></span></div></div>
+            <div class="social-panel release-form-panel" data-studio-roles="owner,admin,catalog_editor"><form id="studioReleaseForm" class="studio-form">
+              <div class="release-form-grid">
+                <label class="field-label">Tipo de lanzamiento<select id="studioReleaseType"><option value="single">Sencillo · una canción</option><option value="album">Álbum · varias canciones</option></select></label>
+                <label class="field-label">Nombre del lanzamiento<input id="studioReleaseTitle" maxlength="140" required placeholder="Nombre del sencillo o álbum"></label>
+                <label class="field-label">Artista<input id="studioReleaseArtist" maxlength="120" required placeholder="Nombre del artista"></label>
+                <div class="release-date-field"><label class="field-label" for="studioReleaseAt">Fecha y hora de estreno<input id="studioReleaseAt" type="datetime-local" required></label><span class="release-date-presets"><button type="button" data-release-preset="1">En 24 horas</button><button type="button" data-release-preset="7">En 7 días</button><button type="button" data-release-preset="30">En 30 días</button></span></div>
+              </div>
+              <label class="field-label">Descripción opcional<textarea id="studioReleaseDescription" rows="2" maxlength="500" placeholder="Una pequeña descripción del lanzamiento"></textarea></label>
+              <label class="field-label release-cover-field">Portada exclusiva del estreno (opcional)<input id="studioReleaseCover" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG o WebP · máximo 8 MB. Si no eliges una, se usará la portada de la primera canción.</small></label>
+              <div id="studioReleaseCoverPreview" class="release-cover-preview" hidden><img id="studioReleaseCoverPreviewImg" alt="Vista previa de la portada del estreno"><span id="studioReleaseCoverPreviewName"></span></div>
+              <div class="field-label release-song-field"><span>Seleccionar canciones</span><input id="studioReleaseSongSearch" type="search" placeholder="Buscar canción o artista…" aria-label="Buscar canciones para el lanzamiento"><div id="studioReleaseSongPicker" class="release-song-picker" role="group" aria-label="Canciones disponibles"><p class="studio-empty">Cargando canciones disponibles…</p></div><small id="studioReleaseSelectionSummary" class="release-selection-summary">0 canciones seleccionadas</small><small id="studioReleaseSongsHint">En sencillo selecciona una canción. En álbum marca todas las pistas que quieras incluir.</small></div>
+              <div class="release-zone-note"><span>◷</span><div><b>Zona horaria de tu dispositivo</b><small id="studioReleaseTimezone">Detectando zona horaria… La fecha se guardará como instante exacto.</small></div></div>
+              <div class="release-form-actions"><button class="primary-btn full-btn" id="studioReleaseSubmit" type="submit">Programar estreno ↗</button><button class="secondary-btn" type="button" id="studioReleaseClearBtn">Limpiar formulario</button></div>
+              <p class="hint">Las canciones se harán visibles al llegar la fecha programada según la regla de publicación de Supabase. La aplicación no necesita permanecer abierta.</p>
+            </form></div>
+            <div class="section-head"><div><span class="eyebrow">ESTRENO Y CUENTA REGRESIVA</span><h2>Calendario de lanzamientos</h2></div><button class="studio-refresh" id="studioReleaseRefreshBtn" type="button">↻ Actualizar</button></div>
+            <div id="studioReleaseList" class="studio-release-list"><p class="studio-empty">Cargando lanzamientos…</p></div>
+          </div>
+          <div id="studioCatalogSection" class="studio-admin-section" data-studio-roles="owner,admin,catalog_editor,analyst"><div class="section-head"><div><span class="eyebrow">CATÁLOGO OFICIAL</span><h2>Gestionar canciones</h2></div></div>
+            <div class="studio-tools"><input id="studioSearch" type="search" placeholder="Buscar título, artista, álbum…" aria-label="Buscar canciones"><select id="studioFilter"><option value="all">Todas</option><option value="published">Publicadas</option><option value="archived">Archivadas</option><option value="featured">Destacadas</option><option value="scheduled">Programadas</option><option value="trash">Papelera</option></select></div>
+            <div class="studio-bulk-tools" data-studio-roles="owner,admin,catalog_editor"><span id="studioSelectedCount">0 seleccionadas</span><button class="secondary-btn" id="studioBulkFeatureBtn">Destacar</button><button class="secondary-btn" id="studioBulkPublishBtn">Publicar</button><button class="secondary-btn" id="studioBulkArchiveBtn">Despublicar</button><button class="secondary-btn studio-danger" id="studioBulkTrashBtn">Papelera</button></div>
+            <div class="studio-inline-tools"><button class="secondary-btn" id="studioLoadMoreBtn" hidden>Cargar más canciones</button><span class="hint" id="studioCatalogCount">—</span></div>
+            <div id="studioCatalogList" class="studio-list"><p class="studio-empty">Pulsa Actualizar para cargar el catálogo.</p></div>
+          </div>
+          <div class="studio-admin-section" data-studio-roles="owner,admin"><div class="section-head"><div><span class="eyebrow">PLAYLISTS DE LA COMUNIDAD</span><h2>Administrar playlists</h2></div></div><div id="studioPlaylistList" class="studio-list"><p class="studio-empty">Cargando playlists…</p></div></div>
+          <div id="studioModerationSection" class="studio-admin-section" data-studio-roles="owner,admin,moderator,analyst"><div class="section-head"><div><span class="eyebrow">SEGURIDAD Y MODERACIÓN</span><h2>Reportes de usuarios</h2></div></div><div id="studioReportsList" class="studio-list"><p class="studio-empty">Cargando reportes…</p></div><p class="hint">Los moderadores pueden revisar reportes; las acciones sobre cuentas sensibles requieren operaciones protegidas del servidor.</p></div>
+          <div class="studio-admin-section" data-studio-roles="owner,admin,moderator"><div class="section-head"><div><span class="eyebrow">FEED MODERATION</span><h2>Publicaciones del Feed</h2></div></div><div id="studioFeedPosts" class="studio-list"><p class="studio-empty">Cargando publicaciones…</p></div><div class="section-head"><div><h2>Comentarios</h2></div></div><div id="studioFeedComments" class="studio-list"><p class="studio-empty">Cargando comentarios…</p></div></div>
+          <div id="studioTeamSection" class="studio-admin-section" data-studio-roles="owner"><div class="section-head"><div><span class="eyebrow">ACCESS CONTROL</span><h2>Equipo y permisos</h2></div></div><div class="social-panel"><form id="studioStaffForm" class="studio-form"><label class="field-label">Nombre de usuario exacto<input id="studioStaffUsername" maxlength="30" placeholder="usuario" required></label><label class="field-label">Permiso<select id="studioStaffRole"><option value="admin">Administrador</option><option value="catalog_editor">Editor musical</option><option value="moderator">Moderador</option><option value="analyst">Analista</option></select></label><button class="primary-btn full-btn" type="submit">Añadir o actualizar permiso</button></form><div id="studioStaffList" class="studio-list"><p class="studio-empty">Cargando equipo…</p></div></div></div>
+          <div id="studioSystemSection" class="studio-admin-section" data-studio-roles="owner,admin,catalog_editor,moderator,analyst"><div class="section-head"><div><span class="eyebrow">AUDIT LOG</span><h2>Registro de actividad administrativa</h2></div></div><div id="studioAuditList" class="studio-list"><p class="studio-empty">No hay actividad cargada.</p></div></div>
+          <div class="studio-admin-section" data-studio-roles="owner,admin,catalog_editor,moderator,analyst"><div class="section-head"><div><span class="eyebrow">SYSTEM MONITOR</span><h2>Estado de infraestructura</h2></div><button class="studio-refresh" id="studioHealthBtn">Comprobar</button></div><div class="studio-health" id="studioHealth"><span class="studio-health-dot"></span><span>Sin comprobación reciente.</span></div><p class="hint">Esta prueba verifica la conexión autenticada con la base de datos. No sustituye la supervisión de disponibilidad del proveedor ni una prueba completa de Storage.</p></div>
+          <section id="studioAssetsSection" class="studio-admin-section" data-studio-roles="owner,admin,catalog_editor">
+            <div class="section-head"><div><span class="eyebrow">VYBE ASSET MANAGER</span><h2>Biblioteca de archivos</h2><p class="hint">Inventario de los buckets privados audio, covers y canvas. La vista previa usa enlaces firmados temporales.</p></div><button class="studio-refresh" id="studioAssetsRefreshBtn" type="button">↻ Escanear</button></div>
+            <div class="studio-metrics studio-metrics-wide"><article><small>AUDIOS</small><b id="assetAudioCount">—</b></article><article><small>PORTADAS</small><b id="assetCoverCount">—</b></article><article><small>CANVAS</small><b id="assetCanvasCount">—</b></article><article><small>INVENTARIO ESCANEADO</small><b id="assetTotalSize">—</b></article></div>
+            <form id="studioAssetUploadForm" class="studio-form"><label class="field-label">Tipo de archivo<select id="studioAssetBucket"><option value="audio">Audio</option><option value="covers">Portada / imagen</option><option value="canvas">Canvas de vídeo</option></select></label><label class="field-label">Seleccionar archivo<input id="studioAssetFile" type="file" required></label><button class="primary-btn full-btn" type="submit">Subir a Storage</button><p class="studio-module-form-note">El archivo queda guardado en una carpeta de recursos de Studio; subirlo aquí no lo vincula automáticamente a una canción.</p></form>
+            <div id="studioAssetsList" class="studio-list"><p class="studio-empty">Pulsa Escanear para consultar los archivos visibles para tu sesión.</p></div>
+            <p class="hint">Por seguridad esta vista no borra archivos directamente: algunos pueden estar enlazados a canciones publicadas. Revisa sus referencias antes de eliminar desde Storage.</p>
+          </section>
+          <section id="studioArtistsSection" class="studio-admin-section" data-studio-roles="owner,admin">
+            <div class="section-head"><div><span class="eyebrow">VYBE ARTIST CENTER</span><h2>Acceso privado de artistas</h2><p class="hint">Autoriza una cuenta y vincúlala con el nombre exacto del artista del catálogo.</p></div><button class="studio-refresh" id="studioArtistsRefreshBtn" type="button">↻ Actualizar</button></div>
+            <form id="studioArtistAssignForm" class="studio-form"><label class="field-label">Usuario VYBE<input id="studioArtistUsername" required maxlength="30" placeholder="nombre_de_usuario"></label><label class="field-label">Nombre del artista en el catálogo<input id="studioArtistName" required maxlength="120" placeholder="Nombre exacto del artista"></label><button class="primary-btn full-btn" type="submit">Autorizar Artist Center</button></form>
+            <div id="studioArtistAccounts" class="studio-list"><p class="studio-empty">Cargando artistas autorizados…</p></div>
+            <div class="section-head"><div><h2>Solicitudes de artistas</h2></div></div><div id="studioArtistRequests" class="studio-list"><p class="studio-empty">No hay solicitudes cargadas.</p></div>
+          </section>
+          <section id="studioNotificationsSection" class="studio-admin-section" data-studio-roles="owner,admin">
+            <div class="section-head"><div><span class="eyebrow">VYBE NOTIFICATIONS</span><h2>Campañas segmentadas</h2><p class="hint">Envía avisos internos a todos, a artistas autorizados o a una lista concreta de usuarios.</p></div><button class="studio-refresh" id="studioNotificationsRefreshBtn" type="button">↻ Actualizar</button></div>
+            <form id="studioCampaignForm" class="studio-form"><label class="field-label">Título<input id="studioCampaignTitle" required maxlength="120" placeholder="Novedades de VYBE"></label><label class="field-label">Mensaje<textarea id="studioCampaignBody" required maxlength="1200" rows="3" placeholder="Escribe el aviso…"></textarea></label><label class="field-label">Destinatarios<select id="studioCampaignTarget"><option value="all">Todos los usuarios</option><option value="artists">Artistas autorizados</option><option value="selected">Usuarios seleccionados por UUID</option></select></label><label class="field-label" id="studioCampaignIdsWrap" hidden>UUID de usuarios (separados por coma)<textarea id="studioCampaignIds" rows="2" placeholder="UUID, UUID…"></textarea></label><button class="primary-btn full-btn" type="submit">Enviar notificación ↗</button></form>
+            <div id="studioCampaignResult" class="studio-status" role="status">Las notificaciones son internas a VYBE; no envían correos electrónicos.</div>
+            <div class="section-head"><div><h2>Historial de campañas</h2></div></div><div id="studioCampaignHistory" class="studio-list"><p class="studio-empty">Pulsa Actualizar para consultar el historial de envíos.</p></div>
+          </section>
+          <section id="studioFeatureSection" class="studio-admin-section" data-studio-roles="owner">
+            <div class="section-head"><div><span class="eyebrow">VYBE FEATURE CONTROL</span><h2>Interruptores de funciones</h2><p class="hint">Los cambios se guardan en Supabase y se aplican cuando la aplicación vuelve a consultar la configuración.</p></div><button class="studio-refresh" id="studioFeatureRefreshBtn" type="button">↻ Actualizar</button></div>
+            <div class="phase8-flags" id="studioAdvancedFeatureFlags"><p class="studio-empty">Cargando interruptores…</p></div>
+          </section>
+          <section id="studioSupportSection" class="studio-admin-section" data-studio-roles="owner,admin,moderator">
+            <div class="section-head"><div><span class="eyebrow">VYBE SUPPORT</span><h2>Consultas y solicitudes</h2><p class="hint">Revisa tickets, actualiza su estado y responde dentro de VYBE.</p></div><button class="studio-refresh" id="studioSupportRefreshBtn" type="button">↻ Actualizar</button></div>
+            <div id="studioSupportTickets" class="studio-list"><p class="studio-empty">Cargando solicitudes…</p></div>
+          </section>
+          <section id="studioTrashSection" class="studio-admin-section" data-studio-roles="owner,admin,catalog_editor">
+            <div class="section-head"><div><span class="eyebrow">VYBE TRASH</span><h2>Papelera recuperable</h2><p class="hint">Canciones retiradas con borrado lógico. Restaurar las devuelve al catálogo como archivadas.</p></div><button class="studio-refresh" id="studioTrashRefreshBtn" type="button">↻ Actualizar</button></div>
+            <div id="studioTrashList" class="studio-list"><p class="studio-empty">Cargando papelera…</p></div>
+          </section>
+          <section id="studioMonitorSection" class="studio-admin-section" data-studio-roles="owner,admin,analyst">
+            <div class="section-head"><div><span class="eyebrow">VYBE SYSTEM MONITOR</span><h2>Conexiones, Storage y errores</h2><p class="hint">Pruebas realizadas desde esta sesión; no equivalen a una garantía de disponibilidad del proveedor.</p></div><button class="studio-refresh" id="studioMonitorRunBtn" type="button">Ejecutar diagnóstico</button></div>
+            <div id="studioMonitorSummary" class="studio-health"><span class="studio-health-dot"></span><span>Sin diagnóstico reciente.</span></div>
+            <div id="studioMonitorBuckets" class="studio-metrics studio-metrics-wide"></div>
+            <div class="section-head"><div><h2>Errores recientes reportados</h2></div></div><div id="studioSystemEvents" class="studio-list"><p class="studio-empty">No hay errores cargados.</p></div>
+          </section>
+          <section id="studioExperimentsSection" class="studio-admin-section" data-studio-roles="owner,admin">
+            <div class="section-head"><div><span class="eyebrow">VYBE EXPERIMENTS</span><h2>Pruebas por grupos pequeños</h2><p class="hint">Cada usuario recibe una asignación estable por experimento a través de una función segura de Supabase.</p></div><button class="studio-refresh" id="studioExperimentsRefreshBtn" type="button">↻ Actualizar</button></div>
+            <form id="studioExperimentForm" class="studio-form"><label class="field-label">Nombre de la prueba<input id="studioExperimentName" required maxlength="100" placeholder="Nuevo reproductor compacto"></label><label class="field-label">Clave única<input id="studioExperimentKey" required maxlength="50" pattern="[a-z0-9_-]+" placeholder="player_compact_v1"></label><label class="field-label">Descripción<textarea id="studioExperimentDescription" maxlength="500" rows="2" placeholder="Qué quieres probar"></textarea></label><label class="field-label">Porcentaje del grupo de prueba <b id="studioExperimentPercentLabel">10%</b><input id="studioExperimentPercent" type="range" min="1" max="100" value="10"></label><label class="setting-row"><span><b>Prueba activa</b><small>Permitir nuevas asignaciones</small></span><input id="studioExperimentEnabled" type="checkbox" checked></label><button class="primary-btn full-btn" type="submit">Crear experimento</button></form>
+            <div id="studioExperimentsList" class="studio-list"><p class="studio-empty">No hay experimentos creados.</p></div>
+          </section>
+          <p class="hint">Los metadatos de inventario no sustituyen una copia de seguridad de Storage. Conserva exportaciones y respaldos independientes.</p>
+        </div>
+      </section>
+
+      <section class="view" id="artistCenterView">
+        <div class="profile-sticky-bar"><button class="round-btn" data-go="home" aria-label="Volver al inicio">←</button><b>Artist Center</b><span></span></div>
+        <div class="page-heading"><span class="eyebrow">VYBE ARTIST CENTER</span><h1>Tu espacio de artista</h1><p>Herramientas privadas para consultar tu catálogo y enviar solicitudes al equipo VYBE.</p></div>
+        <div id="artistCenterHeader" class="social-panel"><p class="studio-empty">Comprobando autorización…</p></div>
+        <div class="studio-metrics studio-metrics-wide"><article><small>CANCIONES VINCULADAS</small><b id="artistSongCount">—</b></article><article><small>SOLICITUDES ABIERTAS</small><b id="artistRequestCount">—</b></article></div>
+        <div class="section-head"><div><h2>Mi catálogo</h2></div><button id="artistCenterRefreshBtn" class="studio-refresh" type="button">↻ Actualizar</button></div><div id="artistCenterSongs" class="studio-list"><p class="studio-empty">Cargando catálogo…</p></div>
+        <div class="section-head"><div><h2>Contactar al equipo VYBE</h2></div></div>
+        <form id="artistRequestForm" class="studio-form"><label class="field-label">Tipo de solicitud<select id="artistRequestType"><option value="release">Proponer lanzamiento</option><option value="catalog_update">Corregir información de una canción</option><option value="profile">Actualizar perfil de artista</option><option value="other">Otra consulta</option></select></label><label class="field-label">Asunto<input id="artistRequestSubject" required maxlength="140" placeholder="Nueva canción, corrección…"></label><label class="field-label">Detalles<textarea id="artistRequestMessage" required maxlength="1500" rows="4" placeholder="Cuéntanos qué necesitas…"></textarea></label><button class="primary-btn full-btn" type="submit">Enviar solicitud</button></form>
+        <div class="section-head"><div><h2>Mis solicitudes</h2></div></div><div id="artistCenterRequests" class="studio-list"><p class="studio-empty">Todavía no tienes solicitudes.</p></div>
+      </section>
+      <section class="view profile-page" id="profileView">
+        <div class="profile-sticky-bar"><button class="round-btn" data-go="back" aria-label="Volver">←</button><b id="profileStickyName">Mi perfil</b><span></span></div>
+        <div id="profileBody"><div class="profile-loading"><span class="profile-loading-orb">V</span><b>Cargando tu perfil VYBE…</b></div></div>
+      </section>
+
+      <section class="view" id="settingsView">
+        <div class="page-heading"><span class="eyebrow">PERSONALIZA TU EXPERIENCIA</span><h1>Configuración</h1><p>VYBE a tu manera.</p></div>
+        <div class="settings-group"><h3>APARIENCIA</h3><label class="setting-row"><span><b>Identidad de color</b><small>Elige el acento de tu universo VYBE</small></span><select id="themeSelect"><option value="purple">Purple luxury</option><option value="blue">Electric blue</option><option value="emerald">Emerald</option><option value="mono">Platinum</option><option value="premium_ocean">Ocean · Premium</option><option value="premium_aurora">Aurora · Premium</option><option value="premium_platinum">Midnight · Premium</option></select></label><label class="setting-row"><span><b>Fondos animados</b><small>Luces y gradientes en movimiento</small></span><input type="checkbox" id="animationsToggle" checked></label><label class="setting-row"><span><b>Reducir movimiento</b><small>Mejor para ahorrar batería</small></span><input type="checkbox" id="reduceMotionToggle"></label><label class="setting-row"><span><b>Visualizador musical</b><small>Ondas reactivas al audio</small></span><input type="checkbox" id="visualizerToggle" checked></label></div>
+        <div class="settings-group"><h3>REPRODUCCIÓN</h3><label class="setting-row"><span><b>Reproducción automática</b><small>Continuar con la siguiente canción</small></span><input type="checkbox" id="autoplayToggle" checked></label><label class="setting-row"><span><b>Calidad de audio</b><small>La calidad final depende del archivo fuente</small></span><select id="qualitySelect"><option value="auto">Automática</option><option value="data">Ahorro de datos</option><option value="high">Alta (si la fuente lo permite)</option></select></label><label class="setting-row"><span><b>Volumen</b><small id="volumeLabel">100%</small><input type="range" id="volumeSlider" min="0" max="100" value="100"></label></div>
+        <div class="settings-group"><h3>DATOS Y PRIVACIDAD</h3><label class="setting-row"><span><b>Compartir actividad</b><small>Permitir mostrar tu resumen a amigos</small></span><input type="checkbox" id="shareActivityToggle"></label><button class="setting-row button-row" id="clearHistoryBtn"><span><b>Borrar historial local</b><small>Elimina reproducciones guardadas en este dispositivo</small></span><i>›</i></button><button class="setting-row button-row" id="clearCacheBtn"><span><b>Actualizar aplicación</b><small>Limpiar caché y recargar archivos nuevos</small></span><i>↻</i></button></div>
+        <div class="settings-group"><h3>CUENTA Y APLICACIÓN</h3><button class="setting-row button-row" data-go="profile"><span><b>Mi perfil</b><small>Editar tu información y privacidad pública</small></span><i>›</i></button><button class="setting-row button-row" id="installBtn"><span><b>Instalar VYBE</b><small>Añadir a la pantalla de inicio cuando sea compatible</small></span><i>＋</i></button><div class="about-line">VYBE MUSIC NEXUS ALPHA <span>v6.0 · COMPACT PREMIUM</span></div></div>
+      </section>
+
+      <section class="view" id="playerView">
+        <div class="player-top"><button class="round-btn" data-go="back">⌄</button><span>REPRODUCIENDO EN VYBE</span><button class="round-btn" id="playerMoreBtn">•••</button></div>
+        <div class="player-art-wrap" id="playerArtWrap"><img id="playerCover" src="./cover-placeholder.svg" alt="Portada"><video id="playerCanvas" class="player-canvas" muted playsinline loop preload="metadata"></video><div class="art-glow"></div><div class="canvas-tag" id="canvasTag">VYBE CANVAS</div></div>
+        <div class="player-meta"><div><h2 id="playerTitle">Selecciona una canción</h2><p id="playerArtist">VYBE MUSIC</p></div><button id="likeBtn" class="like-btn" aria-label="Añadir a favoritos">♡</button></div>
+        <canvas id="audioVisualizer" class="audio-visualizer" width="600" height="90"></canvas>
+        <input type="range" id="seekBar" min="0" max="100" value="0" class="seek"><div class="time-row"><span id="currentTime">0:00</span><span id="duration">0:00</span></div>
+        <div class="player-controls"><button id="shuffleBtn" aria-label="Aleatorio">⤨</button><button id="prevBtn" aria-label="Anterior">|◀</button><button id="playBtn" class="play-main" aria-label="Reproducir">▶</button><button id="nextBtn" aria-label="Siguiente">▶|</button><button id="repeatBtn" aria-label="Repetir">↻</button></div>
+        <div class="player-extras"><button id="lyricsBtn">♫ Letras</button><button id="lyricsFullBtn">▣ Letras inmersivas</button><button id="editLyricsBtn">✎ Editar LRC</button><button id="queueBtn">☷ Cola</button><button id="eqBtn">≋ Ecualizador</button><button id="sleepTimerOpenBtn">◷ Temporizador</button><button id="coverImportBtn">▧ Portada</button><button id="canvasDemoBtn" title="Probar el Canvas animado de VYBE">✦ Canvas demo</button><button id="canvasImportBtn" title="Importar MP4 o WebM en bucle">▣ Mi vídeo</button><button id="canvasRemoveBtn" title="Quitar Canvas de esta canción">× Quitar Canvas</button></div>
+        <input type="file" id="coverFileInput" accept="image/*" hidden><input type="file" id="canvasFileInput" accept="video/mp4,video/webm,video/*" hidden>
+        <div class="lyrics-panel" id="lyricsPanel"><div class="section-head"><b>VYBE LYRICS</b><span class="eyebrow" id="lyricsStatus">LETRAS</span></div><div id="lyricsLines" class="lyrics-lines"><p>Las letras aparecerán cuando estén incluidas en la canción.</p></div></div>
+        <div class="eq-panel" id="eqPanel"><div class="section-head"><div><span class="eyebrow">SONIDO A TU MEDIDA</span><h2>Ecualizador ULTRA</h2></div><button class="text-btn" id="eqResetBtn">Reiniciar</button></div><div class="eq-presets"><button data-preset="flat" class="chip selected">Flat</button><button data-preset="bass" class="chip">Bass</button><button data-preset="vocal" class="chip">Vocal</button><button data-preset="bright" class="chip">Bright</button><button data-preset="warm" class="chip">Warm</button></div><div class="eq-bands" id="eqBands"></div><p class="hint">El ecualizador procesa el audio dentro del navegador. La compatibilidad depende del navegador y del origen del audio.</p></div>
+        <div class="queue-panel" id="queuePanel"><div class="section-head"><h2>En cola</h2><button class="text-btn" id="clearQueueBtn">Limpiar</button></div><div id="queueList" class="track-list"></div></div>
+      </section>
+    </main>
+
+    <div class="mini-player" id="miniPlayer"><img id="miniCover" src="./cover-placeholder.svg" alt=""><div class="mini-meta"><b id="miniTitle">VYBE MUSIC</b><small id="miniArtist">Elige una canción</small></div><button id="miniPlayBtn" aria-label="Reproducir">▶</button><button id="miniNextBtn" aria-label="Siguiente">▶|</button></div>
+    <nav class="bottom-nav" aria-label="Navegación principal"><button class="nav-item active" data-view="home"><span>⌂</span>Inicio</button><button class="nav-item" data-view="search"><span>⌕</span>Buscar</button><button class="nav-item" data-view="library"><span>▤</span>Biblioteca</button><button class="nav-item" data-view="arcade"><span>✦</span>Arcade</button></nav>
+  </div>
+
+  <section class="lyrics-cinema" id="lyricsCinema" aria-hidden="true">
+    <div class="lyrics-cinema-backdrop" id="lyricsCinemaBackdrop"></div>
+    <div class="lyrics-cinema-top">
+      <button class="glass-icon" id="lyricsCinemaClose" aria-label="Cerrar letras">⌄</button>
+      <div><small>VYBE LYRICS</small><b id="cinemaTrackTitle">Reproduciendo</b><span id="cinemaTrackArtist">VYBE MUSIC</span></div>
+      <button class="glass-icon" id="lyricsCinemaMore" aria-label="Más opciones">•••</button>
+    </div>
+    <div class="lyrics-cinema-body">
+      <div class="lyrics-cinema-lines" id="lyricsCinemaLines"><p class="lyric-dim">Tus letras aparecerán aquí</p><p class="lyric-active">Vibra al ritmo de tu música</p><p class="lyric-dim">Agrega tu letra para comenzar</p></div>
+    </div>
+    <div class="lyrics-cinema-bottom">
+      <div class="cinema-progress"><span id="cinemaCurrent">0:00</span><input id="cinemaSeek" type="range" min="0" max="100" value="0"><span id="cinemaDuration">0:00</span></div>
+      <div class="cinema-controls"><button id="lyricsCinemaPrev">|◀</button><button id="lyricsCinemaPlay" class="cinema-play">▶</button><button id="lyricsCinemaNext">▶|</button></div>
+      <div class="cinema-footer"><span>♫ LETRAS SINCRONIZADAS</span><button id="cinemaEdit">EDITAR LETRA</button></div>
+    </div>
+  </section>
+
+  <audio id="audio" preload="metadata" crossorigin="anonymous"></audio>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop" id="modalBackdrop"><div class="modal-card"><button class="modal-close" id="modalClose">×</button><div id="modalContent"></div></div></div>
+  <script src="supabase-config.js"></script><script src="app.js"></script>
+</body>
+</html>

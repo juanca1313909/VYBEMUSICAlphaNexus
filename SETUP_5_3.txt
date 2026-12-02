@@ -1,0 +1,12 @@
+VYBE MUSIC 5.3.0 — FASE 8
+===========================
+
+Lee LEEME.txt completo antes de instalar. Esta migración depende de VYBE 5.0, 5.1 y 5.2.1 ya instaladas en el mismo proyecto Supabase.
+
+Archivo SQL: database/VYBE_PHASE_8_PROFILE_RANKS_ADMIN.sql
+
+Si aún vienes desde VYBE 4.1 y no ejecutaste nada, primero: 5.0 → 5.1 → 5.2.1 → Fase 8. Ejecuta SOLO un archivo por vez y revisa el resultado antes de continuar.
+
+IMPORTANTE: el paquete que se ha revisado aquí apunta a un proyecto Supabase cuyo ref empieza por aykrpiqhuckrgjbzzqtt. En conversaciones anteriores también apareció qevoffwejrsbqwoqczmj. Confirma cuál es el proyecto correcto antes de ejecutar cualquier SQL o desplegar. La app y las migraciones tienen que usar el mismo proyecto.
+
+No se ha probado contra tu proyecto real. Haz backup. Nunca compartas contraseñas ni claves secretas.

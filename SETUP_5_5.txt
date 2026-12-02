@@ -1,0 +1,36 @@
+VYBE MUSIC 5.5.0 — STUDIO EXPANSION
+====================================
+
+NUEVOS MÓDULOS
+- VYBE Asset Manager: inventario y vista previa de archivos en audio/covers/canvas.
+- VYBE Artist Center: cuentas de artistas autorizadas por el equipo, consulta de catálogo y solicitudes privadas.
+- VYBE Notifications: campañas internas segmentadas a todos, artistas o UUID específicos.
+- VYBE Feature Control: interruptores Social, Arcade, AI DJ, mantenimiento, Artist Center, Support y Experiments.
+- VYBE Support: formulario de ayuda para usuarios y bandeja de tickets para personal autorizado.
+- VYBE Trash: restauración de canciones enviadas a papelera (borrado lógico).
+- VYBE System Monitor: pruebas de conexión, listado de buckets y eventos técnicos reportados por la app.
+- VYBE Experiments: pruebas con rollout porcentual y asignación determinista por usuario.
+
+INSTALACIÓN
+1. Haz una copia del sitio actual publicado en Netlify.
+2. Ejecuta el archivo database/VYBE_5_5_STUDIO_EXPANSION.sql en SQL Editor de Supabase, en el MISMO proyecto que usa la aplicación.
+3. Si el SQL termina con Success, publica TODO el contenido de esta carpeta en Netlify.
+4. Comprueba que supabase-config.js contiene la URL y la clave publishable/anon del MISMO proyecto donde ejecutaste el SQL.
+5. Actualiza la PWA; cierra y vuelve a abrir la aplicación.
+6. Prueba con una cuenta CLIENTE y después con la cuenta CREADOR.
+
+PERMISOS
+- Artist Center de usuario solo aparece si su cuenta tiene una fila activa en public.vybe_artist_accounts.
+- CREADOR/ADMIN gestiona cuentas de artistas, campañas, experimentos y soporte; MODERADOR atiende tickets.
+- Los módulos Studio también comprueban los roles ya existentes en public.vybe_admins.
+- RLS protege las nuevas tablas. Mantén activas las políticas y funciones previas de Fase 8/4.1.
+
+LIMITACIONES IMPORTANTES
+- Asset Manager inventaría y previsualiza objetos visibles desde los buckets; no borra archivos, para evitar romper canciones enlazadas.
+- El recuento de archivos representa los elementos devueltos por el listado limitado del Storage API, no una facturación exacta ni un conteo recursivo ilimitado.
+- Las notificaciones segmentadas son notificaciones internas en VYBE, NO correos electrónicos ni push del sistema operativo.
+- System Monitor comprueba conectividad desde el navegador actual y errores JS reportados por usuarios; no sustituye telemetría del servidor ni disponibilidad de Supabase/Netlify.
+- Trash restaura canciones que usan deleted_at. El borrado definitivo no es recuperable.
+- Experiments crea cohortes y registra asignaciones; la función nueva debe consultarse desde el código de cada función en prueba mediante RPC vybe_experiment_check(p_experiment_key). No cambia el comportamiento visual por sí sola.
+- La gestión de roles RLS debe revisarse después de instalar. No pongas service_role ni claves secretas en el frontend.
+- No se ha probado con tus credenciales ni tu proyecto Supabase real. La migración debe probarse en tu proyecto y revisarse ante cualquier error.

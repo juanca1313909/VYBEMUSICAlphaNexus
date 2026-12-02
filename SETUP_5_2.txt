@@ -1,0 +1,6 @@
+VYBE 5.2.1 — MIGRACIÓN PREMIERE
+================================
+
+Este SQL es posterior a 5.0 y 5.1. Ejecuta database/VYBE_NEXUS_5_2_1_PREMIERE_UPGRADE.sql una sola vez después de 5.0 y 5.1. Si ya ejecutaste una versión anterior de 5.2_HARDENING, usa igualmente el SQL 5.2.1 para crear la función de portada por lanzamiento.
+
+Para instalación completa desde 4.1 sigue el orden del archivo SETUP_5_3.txt y después la migración de Fase 8. No ejecutes 5.0 otra vez si ya fue ejecutada.

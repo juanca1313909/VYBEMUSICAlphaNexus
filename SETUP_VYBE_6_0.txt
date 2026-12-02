@@ -1,0 +1,55 @@
+VYBE MUSIC 6.0.0 — COMPACT EXPERIENCE + PREMIUM
+================================================
+
+CAMBIOS VISIBLES
+- Barra inferior: Inicio, Buscar, Biblioteca y Arcade.
+- Social queda en el menú lateral de tres rayitas. Se retiró el acceso Social de los accesos rápidos de Inicio.
+- AI DJ sigue disponible desde Inicio, pero no ocupa un botón fijo de la barra inferior.
+- Menú lateral incluye PREMIUM: $2.500 COP por un mes, renovación manual, sin cobros automáticos.
+- Insignia de rango CREADOR/MOD puede ocultarse y volver a mostrarse desde Privacidad del perfil. Esto solo cambia la visualización; nunca modifica el rango, roles o permisos.
+- Insignia Premium visual independiente y opcional mientras la membresía esté activa.
+- Temas Premium, realce del perfil, historial de estadísticas local de hasta 52 semanas y prioridad interna de soporte.
+- Compactación de cabecera, títulos, filas, tarjetas, mini reproductor y navegación; superficies sólidas sin Glass.
+
+INSTALACIÓN
+1. Haz una copia de seguridad de tu sitio actual y conserva el ZIP 5.5.0.
+2. Comprueba que supabase-config.js apunte al MISMO proyecto Supabase donde ejecutaste las migraciones anteriores. Esta copia de desarrollo tiene aykrpiqhuckrgjbzzqtt.supabase.co. En conversaciones anteriores también apareció qevoffwejrsbqwoqczmj.supabase.co: confirma cuál es tu proyecto real antes de SQL.
+3. Ejecuta una sola vez database/VYBE_6_0_COMPACT_PREMIUM.sql en el SQL Editor del proyecto correcto. Es una migración aditiva. No vuelvas a ejecutar 5.0–5.5 ni Fase 8.
+4. Publica TODO el contenido de esta carpeta en Netlify, incluida netlify/functions y netlify.toml.
+5. Actualiza/cierra/reabre la PWA.
+6. Prueba con una cuenta CLIENTE y luego con la cuenta CREADOR; comprueba menú, tabs, visibilidad de insignias y estado Premium.
+
+PAGO PREMIUM — REQUIERE RESPONSABLE ADULTO/COMERCIAL
+- La integración está preparada para Wompi, pero no procesa dinero real hasta que el comercio y los secretos estén configurados y probados.
+- Como la persona desarrolladora es menor de edad, la cuenta comercial, contratación del proveedor, llaves, cobros y obligaciones deben quedar a cargo de un padre/madre/tutor o del adulto/negocio legalmente responsable. No intentes saltarte controles de edad, identidad o verificación.
+- Configurar en Netlify Environment Variables, nunca en supabase-config.js ni app.js:
+  SITE_URL=https://TU-SITIO-PUBLICADO
+  SUPABASE_URL=https://TU-PROYECTO.supabase.co
+  SUPABASE_ANON_KEY=clave_publishable_o_anon
+  SUPABASE_SERVICE_ROLE_KEY=SECRETO_SOLO_SERVIDOR
+  WOMPI_PUBLIC_KEY=llave_publica_test_o_prod
+  WOMPI_INTEGRITY_SECRET=secreto_integridad
+  WOMPI_EVENTS_SECRET=secreto_eventos
+- Mantén SUPABASE_SERVICE_ROLE_KEY, WOMPI_INTEGRITY_SECRET y WOMPI_EVENTS_SECRET únicamente en el servidor de Netlify. Nunca los copies al HTML, JavaScript público, TrebEdit frontend ni capturas.
+- En el Dashboard del comercio Wompi, el responsable configura la URL de eventos HTTPS:
+  https://TU-SITIO-PUBLICADO/.netlify/functions/wompi-webhook
+  Sandbox y Producción requieren configuración separada.
+- Probar primero en Sandbox con una cuenta de prueba. La app NO activa Premium por la redirección ni por el callback del navegador: solo por un webhook con checksum válido y estado APPROVED.
+- El precio $2.500 COP se envía como amount_in_cents=250000. La duración es un mes calendario. Si se renueva antes del vencimiento, el nuevo mes se suma al vencimiento actual.
+- No hay renovación automática; el usuario debe comprar otro mes manualmente.
+- Sin variables configuradas, la compra devuelve un mensaje de pagos no configurados.
+
+BENEFICIOS PREMIUM IMPLEMENTADOS
+- Temas visuales exclusivos: Ocean, Aurora y Midnight/Platinum.
+- Insignia Premium visual independiente del rango verificado.
+- Realce visual opcional de la tarjeta de cuenta y del perfil propio.
+- Historial de estadísticas local disponible hasta 52 semanas (depende de los datos que permanezcan guardados en ese dispositivo; no es historial sincronizado en la nube).
+- Prioridad `high` en la fila interna de soporte. No garantiza respuesta inmediata.
+- No se anuncia como parte del plan: música sin anuncios, descargas offline del catálogo remoto, audio sin pérdidas, AI DJ avanzado ni almacenamiento cloud adicional; esas funciones no están incluidas en esta versión.
+
+SEGURIDAD Y LIMITACIONES
+- RLS limita al usuario a consultar sus propias órdenes y suscripción. El cliente no puede insertar ni activar Premium directamente.
+- La función vybe_apply_premium_payment solo acepta invocaciones con JWT role service_role. El webhook valida el checksum de Wompi en servidor.
+- El estado Premium se consulta en Supabase y se compara con ends_at; localStorage no es fuente de verdad.
+- La preferencia de insignia solo controla el distintivo visual. La tabla vybe_user_roles permanece protegida y no se modifica.
+- No se ha probado con tu proyecto Supabase, llaves Wompi ni Netlify real. Revisa primero en Sandbox y valida con el responsable del comercio.
